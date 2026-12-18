@@ -140,6 +140,30 @@ def _cmd_seed(start: str | None, file: Path | None) -> int:
     return 0
 
 
+def _cmd_generate(days: int) -> int:
+    import asyncio
+
+    from app.content.pipeline import execute_run, start_run
+    from app.db import get_sessionmaker
+    from app.models import GenerationRun
+
+    async def run() -> GenerationRun | None:
+        async with get_sessionmaker()() as session:
+            gen = await start_run(session, trigger="cli")
+        await execute_run(gen.id, days)
+        async with get_sessionmaker()() as session:
+            return await session.get(GenerationRun, gen.id)
+
+    done = asyncio.run(run())
+    if done is None:
+        return 1
+    print(f"Çalışma {done.id}: {done.status}, {done.sets_created} taslak set")
+    print(f"Token: {done.tokens_in} girdi / {done.tokens_out} çıktı")
+    for entry in done.log[-20:]:
+        print(f"  [{entry.get('step')}] {entry.get('msg')}")
+    return 0 if done.status in ("succeeded", "partial") else 1
+
+
 def _build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(prog="python -m app.cli", description="Günün Yalanı CLI")
     subparsers = parser.add_subparsers(dest="command", required=True)
@@ -162,6 +186,10 @@ def _build_parser() -> argparse.ArgumentParser:
     p_seed = subparsers.add_parser("seed", help="Başlangıç setlerini veritabanına yükle")
     p_seed.add_argument("--start", default=None, help="İlk setin tarihi (YYYY-AA-GG)")
     p_seed.add_argument("--file", type=Path, default=None, help="sets.json yolu")
+    p_gen = subparsers.add_parser(
+        "generate", help="Önümüzdeki günler için taslak set üret (Claude API gerekir)"
+    )
+    p_gen.add_argument("--days", type=int, default=7, choices=range(1, 15), metavar="1-14")
     return parser
 
 
@@ -174,6 +202,8 @@ def main(argv: list[str] | None = None) -> int:
         return _cmd_rotate_jwt_key(env_file, bool(args.print_only))
     if args.command == "seed":
         return _cmd_seed(args.start, args.file)
+    if args.command == "generate":
+        return _cmd_generate(args.days)
     return 1
 
 
