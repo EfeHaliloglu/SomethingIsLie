@@ -69,3 +69,12 @@ def test_rotate_jwt_key_print_mode_for_first_setup(capsys: pytest.CaptureFixture
     lines = dict(line.split("=", 1) for line in out.strip().splitlines() if "=" in line)
     keys = json.loads(lines["JWT_KEYS"].strip("'"))
     assert lines["JWT_CURRENT_KID"] in keys
+
+
+def test_seed_command_parses(monkeypatch: pytest.MonkeyPatch) -> None:
+    import app.cli as cli
+
+    seen: dict[str, object] = {}
+    monkeypatch.setattr(cli, "_cmd_seed", lambda start, file: seen.update(start=start) or 0)
+    assert main(["seed", "--start", "2026-12-15"]) == 0
+    assert seen["start"] == "2026-12-15"

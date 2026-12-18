@@ -167,7 +167,7 @@ def _build_parser() -> argparse.ArgumentParser:
 
 def main(argv: list[str] | None = None) -> int:
     args = _build_parser().parse_args(argv)
-    env_file: Path = args.env_file if args.env_file is not None else _default_env_file()
+    env_file: Path = getattr(args, "env_file", None) or _default_env_file()
     if args.command == "create-admin-key":
         return _cmd_create_admin_key(env_file)
     if args.command == "rotate-jwt-key":
