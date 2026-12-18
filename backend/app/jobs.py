@@ -1,16 +1,16 @@
 """Zamanlanmış işler. Hepsi tekrar çalıştırılabilir (idempotent); saat parametre olarak gelir."""
 
 import logging
-from datetime import datetime
+from datetime import datetime, timedelta
 
-from sqlalchemy import func, select, update
+from sqlalchemy import delete, exists, func, select, update
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.alerts import send_alert
 from app.config import Settings
 from app.game.calendar import game_date, is_revealed
 from app.game.reveal import reveal_set
-from app.models import GenerationRun, SetStatus
+from app.models import CardReport, GenerationRun, Guest, RefreshToken, SetStatus, Submission
 from app.models.game import DailySet
 
 log = logging.getLogger("gy.jobs")
@@ -76,3 +76,31 @@ async def report_failed_run(settings: Settings, run: GenerationRun) -> None:
             f"Günün Yalanı: üretim hattı '{run.status}' bitti "
             f"({run.sets_created} set üretildi). Ayrıntı: /admin, çalışma {run.id}.",
         )
+
+
+GUEST_RETENTION = timedelta(days=365)
+REPORT_RETENTION = timedelta(days=365)
+TOKEN_GRACE = timedelta(days=30)
+
+
+async def purge_stale_data(session: AsyncSession, now: datetime) -> dict[str, int]:
+    """Aydınlatma metnindeki saklama sürelerini uygular (docs/KVKK.md, bölüm 6)."""
+    cutoff = now - GUEST_RETENTION
+    recent_play = exists().where(Submission.guest_id == Guest.id, Submission.submitted_at > cutoff)
+    guests = await session.execute(delete(Guest).where(Guest.created_at < cutoff, ~recent_play))
+    reports = await session.execute(
+        delete(CardReport).where(
+            CardReport.status != "open", CardReport.created_at < now - REPORT_RETENTION
+        )
+    )
+    tokens = await session.execute(
+        delete(RefreshToken).where(RefreshToken.expires_at < now - TOKEN_GRACE)
+    )
+    await session.commit()
+    result = {
+        "guests": int(getattr(guests, "rowcount", 0) or 0),
+        "reports": int(getattr(reports, "rowcount", 0) or 0),
+        "refresh_tokens": int(getattr(tokens, "rowcount", 0) or 0),
+    }
+    log.info("Saklama süresi temizliği: %s", result)
+    return result
