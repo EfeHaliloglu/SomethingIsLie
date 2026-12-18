@@ -8,7 +8,10 @@ from fastapi import APIRouter, HTTPException, Response, status
 from sqlalchemy import select
 
 from app.db import SessionDep
-from app.models import ApiKey, Role
+from app.game.calendar import game_date
+from app.game.clock import NowDep
+from app.game.stats import compute_streak
+from app.models import ApiKey, DailySet, Role, Submission, UserStats
 from app.schemas.auth import (
     ApiKeyCreate,
     ApiKeyCreated,
@@ -17,6 +20,7 @@ from app.schemas.auth import (
     MeUpdate,
     UserOut,
 )
+from app.schemas.sets import HistoryItem, MeStatsOut
 from app.security import api_keys
 from app.security.api_keys import ALL_SCOPES, SCOPE_ADMIN, SCOPE_READ_PUBLIC, generate_key
 from app.security.cookies import clear_refresh_cookie
@@ -29,6 +33,44 @@ router = APIRouter(tags=["me"])
 @router.get("/me", response_model=UserOut)
 async def get_me(user: CurrentUserDep) -> UserOut:
     return UserOut.model_validate(user)
+
+
+@router.get("/me/stats", response_model=MeStatsOut)
+async def get_me_stats(user: CurrentUserDep, session: SessionDep, now: NowDep) -> MeStatsOut:
+    stats = await session.get(UserStats, user.id)
+    sub_rows = (
+        await session.execute(
+            select(DailySet.publish_date, DailySet.number, Submission.score)
+            .join(DailySet, DailySet.id == Submission.set_id)
+            .where(Submission.user_id == user.id)
+            .order_by(DailySet.publish_date.asc())
+        )
+    ).all()
+    current_streak, best_streak = compute_streak(
+        (row.publish_date for row in sub_rows), game_date(now)
+    )
+    history = [
+        HistoryItem(date=row.publish_date, number=row.number, score=row.score)
+        for row in sub_rows
+        if row.score is not None
+    ]
+    if stats is None:
+        return MeStatsOut(
+            current_streak=current_streak,
+            best_streak=best_streak,
+            history=history,
+        )
+    return MeStatsOut(
+        games_scored=stats.games_scored,
+        avg_score=stats.avg_score,
+        best_score=stats.best_score,
+        lies_caught=stats.lies_caught,
+        calibration=stats.calibration,
+        mutations=stats.mutations,
+        current_streak=current_streak,
+        best_streak=best_streak,
+        history=history,
+    )
 
 
 @router.patch("/me", response_model=UserOut)

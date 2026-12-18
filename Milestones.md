@@ -16,7 +16,7 @@ Ana belge: [`docs/ROADMAP.md`](docs/ROADMAP.md). Bu dosya onun uygulama planı: 
 | --- | --- | --- | --- |
 | F0 | Temel iskelet | `uv run pytest` ve `pnpm check` yeşil, CI dosyası hazır, `docker compose up` ile api+db ayağa kalkıyor | ✅ |
 | F1 | Kimlik ve güvenlik | Kayıt/giriş/refresh/rotation/reuse/logout/api-key testleri gerçek Postgres'te yeşil | ✅ |
-| F2 | Oyun çekirdeği | Seed ile bugünün seti oynanabiliyor, açılış işi puanı hesaplıyor, sızıntı testi yeşil | ⬜ |
+| F2 | Oyun çekirdeği | Seed ile bugünün seti oynanabiliyor, açılış işi puanı hesaplıyor, sızıntı testi yeşil | ✅ |
 | F3 | İçerik motoru | Kayıtlı LLM yanıtlarıyla hat uçtan uca bir set üretiyor, alıntı filtresi testli, admin onaylayabiliyor | ⬜ |
 | F4 | Yalan Makinesi arayüzü | Bugün + Açılış ekranları gerçek API'ye bağlı, klavyeyle oynanabiliyor, reduced-motion çalışıyor | ⬜ |
 | F5 | Sicil ve paylaşım | Sicil, arşiv, OG görseli, Arka oda tamam | ⬜ |
@@ -42,13 +42,13 @@ Ana belge: [`docs/ROADMAP.md`](docs/ROADMAP.md). Bu dosya onun uygulama planı: 
 
 ## F2 · Oyun çekirdeği
 
-- [ ] `game/scoring.py` testleri (roadmap tablosundaki 90/40/60/100/0 değerleri) ve uygulaması — Claude
-- [ ] `game/calendar.py` (09.00 sınırı) testli — Claude
-- [ ] Modeller + migration (`sources`, `daily_sets`, `cards`, `submissions`, `user_stats`, `set_stats`, `card_reports`) — Claude
-- [ ] Seed: 7 elle yazılmış set, gerçek Vikipedi kaynaklı, birebir alıntılı — Claude (doğruluk kritik, devredilmez)
-- [ ] `/sets/today`, mühürleme, `/sets/{date}`, `/sets`, rapor ucu — Neon, Claude inceler
-- [ ] Açılış işi: puanlar, `set_stats` (kandırma oranı, en yalan gibi duran gerçek), `user_stats` (kalibrasyon kovaları, seri, mutasyon başarısı) — Claude
-- [ ] Sızıntı testi: açılmamış set için hiçbir uç `is_lie`/`lie_position`/`true_text` döndürmez — Claude
+- [x] `game/scoring.py` testleri (roadmap tablosundaki 90/40/60/100/0 değerleri) ve uygulaması — Claude
+- [x] `game/calendar.py` (09.00 sınırı) testli — Claude
+- [x] Modeller + migration (`sources`, `daily_sets`, `cards`, `submissions`, `user_stats`, `set_stats`, `card_reports`) — Claude
+- [x] Seed: 7 elle yazılmış set, gerçek Vikipedi kaynaklı, birebir alıntılı — Claude (doğruluk kritik, devredilmez)
+- [x] `/sets/today`, mühürleme, `/sets/{date}`, `/sets`, rapor ucu — Neon, Claude inceler
+- [x] Açılış işi: puanlar, `set_stats` (kandırma oranı, en yalan gibi duran gerçek), `user_stats` (kalibrasyon kovaları, seri, mutasyon başarısı) — Claude
+- [x] Sızıntı testi: açılmamış set için hiçbir uç `is_lie`/`lie_position`/`true_text` döndürmez — Claude
 
 ## F3 · İçerik motoru
 
@@ -90,6 +90,11 @@ Ana belge: [`docs/ROADMAP.md`](docs/ROADMAP.md). Bu dosya onun uygulama planı: 
 - [ ] Masa, Telegram botu, ses efektleri, İngilizce
 
 ## Karar günlüğü
+
+- 2026-12-19: "Açıldı mı?" kararı zamana bağlı (`is_revealed`), zamanlayıcıya değil. Açılış işi gecikirse ilk istek `ensure_revealed` ile işler (FOR UPDATE + tekrar çalıştırılabilir).
+- 2026-12-19: Arşivden oynama sunucuda saklanmaz; açılmış setin cevabı zaten herkese açık, puan istemcide hesaplanır.
+- 2026-12-19: Seri (streak) okuma anında hesaplanır; kalibrasyon ve mutasyon istatistikleri açılışta `user_stats`'a yazılır. Kanma tanımı: yalana verilen güven en yüksek değerden düşükse (beraberlik kanmamış sayılır).
+- 2026-12-19: Seed alıntıları çok parçalı olabilir (` […] ` ile ayrılır); her parça sabitlenmiş revizyon metninde birebir doğrulanır.
 
 - 2026-12-19: JWT anahtar dönüşü scheduler'dan çıkarıldı, sunucu cron'una taşındı (`rotate-jwt-key` .env'yi yazar, ardından `docker compose restart api`); scheduler konteyneri API'yi yeniden başlatamaz. Refresh token'lar opak olduğu için dönüş kimseyi oturumdan atmaz.
 - 2026-12-19: Önyükleme admin anahtarının hash'i tam anahtar üzerinden alınır; veritabanındaki anahtarlarda yalnızca sırrın hash'i durur.

@@ -120,6 +120,26 @@ def _cmd_rotate_jwt_key(env_file: Path, print_only: bool) -> int:
     return 0
 
 
+def _cmd_seed(start: str | None, file: Path | None) -> int:
+    import asyncio
+    from datetime import date, timedelta
+
+    from app.content.seed import SEED_FILE, load_seed, load_seed_file
+    from app.db import get_sessionmaker
+    from app.game.calendar import game_date, utcnow
+
+    sets = load_seed_file(file or SEED_FILE)
+    first = date.fromisoformat(start) if start else game_date(utcnow()) - timedelta(days=3)
+
+    async def run() -> list[date]:
+        async with get_sessionmaker()() as session:
+            return await load_seed(session, sets, first)
+
+    added = asyncio.run(run())
+    print(f"{len(added)} set eklendi: " + ", ".join(d.isoformat() for d in added))
+    return 0
+
+
 def _build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(prog="python -m app.cli", description="Günün Yalanı CLI")
     subparsers = parser.add_subparsers(dest="command", required=True)
@@ -139,6 +159,9 @@ def _build_parser() -> argparse.ArgumentParser:
         action="store_true",
         help="Dosyaya yazmadan yalnızca yeni anahtar satırlarını bas",
     )
+    p_seed = subparsers.add_parser("seed", help="Başlangıç setlerini veritabanına yükle")
+    p_seed.add_argument("--start", default=None, help="İlk setin tarihi (YYYY-AA-GG)")
+    p_seed.add_argument("--file", type=Path, default=None, help="sets.json yolu")
     return parser
 
 
@@ -149,6 +172,8 @@ def main(argv: list[str] | None = None) -> int:
         return _cmd_create_admin_key(env_file)
     if args.command == "rotate-jwt-key":
         return _cmd_rotate_jwt_key(env_file, bool(args.print_only))
+    if args.command == "seed":
+        return _cmd_seed(args.start, args.file)
     return 1
 
 

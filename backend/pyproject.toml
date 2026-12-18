@@ -18,6 +18,7 @@ dependencies = [
     "pyjwt>=2.15.1",
     "slowapi>=0.1.10",
     "sqlalchemy[asyncio]>=2",
+    "tzdata>=2026.6",
     "uuid6>=2025.0.1",
     "uvicorn[standard]>=0.58.0",
 ]
@@ -28,7 +29,7 @@ package = false
 [tool.ruff]
 line-length = 100
 target-version = "py312"
-extend-exclude = ["alembic/versions"]
+extend-exclude = ["alembic/versions", "seed"]
 
 [tool.ruff.lint]
 select = ["E", "F", "I", "B", "UP", "S", "ASYNC", "RUF"]
