@@ -26,6 +26,14 @@ uv run ruff check . && uv run mypy app && uv run pytest
 cd ../frontend && pnpm check
 ```
 
+Uçtan uca arayüz testleri (Playwright) çalışan bir API ister; API başka bir porttaysa
+`VITE_API_PROXY` ile gösterin:
+
+```bash
+cd frontend && pnpm exec playwright install chromium   # ilk sefer
+VITE_API_PROXY=http://127.0.0.1:8000 pnpm test:e2e
+```
+
 ## Yapı
 
 ```

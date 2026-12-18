@@ -2,9 +2,67 @@
 	"app": {
 		"name": "Günün Yalanı"
 	},
+	"topbar": {
+		"fileLabel": "DOSYA #{number} · {date}",
+		"soundLabel": "Ses efektleri",
+		"soundOn": "Ses açık",
+		"soundOff": "Ses kapalı",
+		"darkroomLabel": "Karanlık oda",
+		"darkroomOn": "Karanlık oda açık",
+		"darkroomOff": "Karanlık oda kapalı"
+	},
 	"today": {
 		"prompt": "Biri yalan. Hangisi?",
-		"seal": "Mühürle"
+		"seal": "MÜHÜRLE",
+		"sealing": "MÜHÜRLENİYOR…",
+		"sealDisabledHint": "Mühürlemek için kalan {remaining} birim mürekkebi dağıtın.",
+		"sealReadyHint": "100 birim dağıtıldı. Mühürlemeye hazır.",
+		"countdown": "AÇILIŞA {time}",
+		"countdownReady": "AÇILIŞ VAKTİ",
+		"loading": "Dosya hazırlanıyor…",
+		"notReadyTitle": "Bugün için dosya henüz hazır değil",
+		"notReadyBody": "Yeni tanık ifadeleri 09.00'da masaya bırakılır. Biraz sonra tekrar bak.",
+		"errorGeneric": "Dosya yüklenirken bir sorun çıktı.",
+		"errorSeal": "Mühürleme sırasında bir sorun çıktı. Tekrar deneyin.",
+		"errorAlreadySealed": "Bu dosya zaten mühürlenmiş. Kayıtlı dağılımın yükleniyor.",
+		"retry": "Tekrar dene"
+	},
+	"card": {
+		"statementNo": "İFADE NO. {position}",
+		"sliderLabel": "İfade {position} güven dağılımı",
+		"sliderValueText": "İfade {position}: yüzde {value} güven",
+		"percent": "%{value}",
+		"holdHint": "Basılı tut: mürekkep ekle · Çift tık: geri dök",
+		"lockedNote": "Mühürlendi"
+	},
+	"categories": {
+		"doga": "DOĞA",
+		"uzay": "UZAY",
+		"bilim": "BİLİM",
+		"cografya": "COĞRAFYA",
+		"tarih": "TARİH",
+		"icat": "İCAT",
+		"dil": "DİL",
+		"sanat": "SANAT"
+	},
+	"inkwell": {
+		"label": "Mürekkep hokkası",
+		"remaining": "KALAN {remaining}",
+		"total": "/ 100"
+	},
+	"needle": {
+		"ariaLabel": "Canlı poligraf şeridi",
+		"traceAriaLabel": "İfade {position} poligraf izi"
+	},
+	"stamp": {
+		"sealed": "MÜHÜRLENDİ · {date}"
+	},
+	"polygraph": {
+		"heading": "Senin poligrafın",
+		"mostHesitated": "En çok {position}. ifadede duraksadın ({seconds} sn).",
+		"noDwell": "Duraksama süresi kaydedilmedi.",
+		"cardDwell": "{seconds} sn",
+		"cardTraceLabel": "Okuma izi"
 	},
 	"nav": {
 		"today": "Bugün",
