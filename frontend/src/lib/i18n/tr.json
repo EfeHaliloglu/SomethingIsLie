@@ -1,0 +1,16 @@
+{
+	"app": {
+		"name": "Günün Yalanı"
+	},
+	"today": {
+		"prompt": "Biri yalan. Hangisi?",
+		"seal": "Mühürle"
+	},
+	"nav": {
+		"today": "Bugün",
+		"archive": "Arşiv",
+		"record": "Sicil",
+		"backroom": "Arka oda"
+	},
+	"watermark": "Bu kartlardan biri yalan · gununyalani"
+}

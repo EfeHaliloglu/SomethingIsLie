@@ -1,0 +1,90 @@
+:root {
+	--paper: #f2ede3;
+	--ink: #1b1a17;
+	--red: #c8312b;
+	--blue: #2d4b8e;
+	--grid: rgba(200, 49, 43, 0.12);
+
+	--font-display: 'Fraunces', Georgia, serif;
+	--font-body: 'Newsreader', Georgia, serif;
+	--font-mono: 'IBM Plex Mono', ui-monospace, monospace;
+
+	--space-1: 4px;
+	--space-2: 8px;
+	--space-3: 12px;
+	--space-4: 16px;
+	--space-5: 20px;
+	--space-6: 24px;
+	--space-7: 32px;
+	--space-8: 48px;
+
+	--radius: 2px;
+}
+
+@media (prefers-color-scheme: dark) {
+	:root:not([data-theme='light']) {
+		--paper: #16150f;
+		--ink: #ede6d6;
+		--grid: rgba(214, 160, 60, 0.14);
+	}
+}
+
+:root[data-theme='dark'],
+[data-theme='dark'] {
+	--paper: #16150f;
+	--ink: #ede6d6;
+	--grid: rgba(214, 160, 60, 0.14);
+}
+
+*,
+*::before,
+*::after {
+	box-sizing: border-box;
+}
+
+body {
+	margin: 0;
+	min-height: 100dvh;
+	background-color: var(--paper);
+	background-image:
+		repeating-linear-gradient(
+			to right,
+			var(--grid) 0,
+			var(--grid) 1.5px,
+			transparent 1.5px,
+			transparent 10mm
+		),
+		repeating-linear-gradient(
+			to bottom,
+			var(--grid) 0,
+			var(--grid) 1.5px,
+			transparent 1.5px,
+			transparent 10mm
+		),
+		repeating-linear-gradient(
+			to right,
+			var(--grid) 0,
+			var(--grid) 1px,
+			transparent 1px,
+			transparent 1mm
+		),
+		repeating-linear-gradient(
+			to bottom,
+			var(--grid) 0,
+			var(--grid) 1px,
+			transparent 1px,
+			transparent 1mm
+		);
+	color: var(--ink);
+	font-family: var(--font-body);
+	line-height: 1.5;
+}
+
+@media (prefers-reduced-motion: reduce) {
+	*,
+	*::before,
+	*::after {
+		animation-duration: 0.001ms !important;
+		transition-duration: 0.001ms !important;
+	}
+}
