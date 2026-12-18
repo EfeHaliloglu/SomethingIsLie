@@ -1,14 +1,17 @@
 <script lang="ts">
+	import { currentUser } from '#lib/api/auth.svelte.ts';
 	import { ApiError } from '#lib/api/client.ts';
 	import { ensureIdentity, getSetsList, getToday, seal } from '#lib/api/game.ts';
 	import type { Submission, TodaySet } from '#lib/api/types.ts';
 	import PolygraphSummary from '#lib/components/PolygraphSummary.svelte';
+	import ShareButton from '#lib/components/ShareButton.svelte';
 	import TopBar from '#lib/components/TopBar.svelte';
 	import WitnessCard from '#lib/components/WitnessCard.svelte';
 	import { formatTrDate, previousIsoDate, t } from '#lib/i18n/index.ts';
 	import InkWell from '#lib/instruments/InkWell.svelte';
 	import Needle from '#lib/instruments/Needle.svelte';
 	import Stamp from '#lib/instruments/Stamp.svelte';
+	import { polygraphPref, setGuestPolygraphOptIn } from '#lib/polygraph.svelte.ts';
 	import { onMount } from 'svelte';
 
 	type LoadState = 'loading' | 'ready' | 'not_found' | 'error';
@@ -50,6 +53,10 @@
 	const activeCard = $derived(pouringCard ?? focusedCard ?? hoveredCard ?? visibleCenterCard);
 	const formattedDate = $derived(todaySet ? formatTrDate(todaySet.date) : '');
 	const displayDwellMs = $derived(submission?.dwell_ms ?? null);
+	const isGuest = $derived(currentUser.value === null);
+	const polygraphEnabled = $derived(
+		currentUser.value !== null ? currentUser.value.polygraph_opt_in : polygraphPref.guestOptIn
+	);
 
 	function flushDwell(now = performance.now()): void {
 		if (
@@ -170,7 +177,9 @@
 		actionError = null;
 
 		flushDwell();
-		const dwellSnapshot = dwellMsAcc.map((ms) => Math.round(ms));
+		const dwellSnapshot = polygraphEnabled
+			? dwellMsAcc.map((ms) => Math.round(ms))
+			: undefined;
 		const traceSnapshot = needleRef ? needleRef.traces() : [[], [], [], [], []];
 
 		try {
@@ -331,14 +340,37 @@
 				<div class="error-banner" role="alert">{actionError}</div>
 			{/if}
 
-			{#if sealed}
+			{#if sealed && submission}
 				<div class="sealed-section" bind:this={sealedBannerEl}>
 					<Stamp
 						dateLabel={formattedDate}
 						animate={freshlySealed}
 						shakeTarget={deskEl ?? null}
 					/>
+					<div class="sealed-actions">
+						<ShareButton
+							setNumber={todaySet.number}
+							setDate={todaySet.date}
+							submissionId={submission.id}
+							revealed={false}
+						/>
+					</div>
 					<PolygraphSummary dwellMs={displayDwellMs} />
+				</div>
+			{/if}
+
+			{#if !sealed && isGuest}
+				<div class="polygraph-pref-row">
+					{#if !polygraphEnabled}
+						<span class="polygraph-pref-note">{t('today.polygraphDisabledNote')}</span>
+					{/if}
+					<button
+						type="button"
+						class="polygraph-pref-link"
+						onclick={() => setGuestPolygraphOptIn(!polygraphPref.guestOptIn)}
+					>
+						{polygraphEnabled ? t('today.polygraphOptOut') : t('today.polygraphOptIn')}
+					</button>
 				</div>
 			{/if}
 
@@ -470,6 +502,42 @@
 		gap: var(--space-4);
 		margin-bottom: var(--space-6);
 		scroll-margin-top: 88px;
+	}
+
+	.sealed-actions {
+		display: flex;
+		justify-content: center;
+	}
+
+	.polygraph-pref-row {
+		display: flex;
+		align-items: center;
+		justify-content: flex-end;
+		flex-wrap: wrap;
+		gap: var(--space-2);
+		margin: calc(-1 * var(--space-3)) 0 var(--space-4);
+	}
+
+	.polygraph-pref-note {
+		font-family: var(--font-mono);
+		font-size: 0.7rem;
+		color: var(--ink-subtle);
+	}
+
+	.polygraph-pref-link {
+		background: none;
+		border: none;
+		padding: 2px 0;
+		font-family: var(--font-mono);
+		font-size: 0.7rem;
+		color: var(--ink-muted);
+		text-decoration: underline;
+		text-underline-offset: 3px;
+		cursor: pointer;
+	}
+
+	.polygraph-pref-link:hover {
+		color: var(--ink);
 	}
 
 	.cards-stack {

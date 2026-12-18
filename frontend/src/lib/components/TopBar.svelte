@@ -1,4 +1,6 @@
 <script lang="ts">
+	import { page } from '$app/state';
+	import { currentUser } from '#lib/api/auth.svelte.ts';
 	import { formatTrDate, t } from '#lib/i18n/index.ts';
 	import { themeState, toggleTheme } from '#lib/theme.svelte.ts';
 
@@ -8,17 +10,19 @@
 	}
 
 	interface Props {
-		setNumber: number | null;
-		setDate: string | null;
+		setNumber?: number | null;
+		setDate?: string | null;
 		navLink?: NavLink | null;
 	}
 
 	let { setNumber = null, setDate = null, navLink = null }: Props = $props();
 
-	// Visual-only audio toggle (default off in F4a)
+	// Visual-only audio toggle (default off)
 	let soundEnabled = $state(false);
 
 	const isDark = $derived(themeState.mode === 'dark');
+	const user = $derived(currentUser.value);
+	const pathname = $derived(page.url.pathname);
 	const fileLabel = $derived(
 		setNumber !== null && setDate
 			? t('topbar.fileLabel', { number: setNumber, date: formatTrDate(setDate) })
@@ -30,18 +34,33 @@
 	<div class="topbar-inner">
 		<a class="wordmark" href="/">{t('app.name')}</a>
 
-		{#if fileLabel || navLink}
-			<div class="center-meta">
-				{#if fileLabel}
-					<div class="dossier-id" aria-label={fileLabel}>{fileLabel}</div>
-				{/if}
-				{#if navLink}
-					<nav class="topbar-nav" aria-label={navLink.label}>
-						<a class="dossier-link" href={navLink.href}>{navLink.label}</a>
-					</nav>
-				{/if}
-			</div>
-		{/if}
+		<nav class="primary-nav" aria-label={t('nav.mainAria')}>
+			<a class="nav-item" class:active={pathname === '/'} href="/">{t('nav.today')}</a>
+			<span class="nav-dot" aria-hidden="true">·</span>
+			<a
+				class="nav-item"
+				class:active={pathname === '/arsiv' || pathname.startsWith('/dosya/')}
+				href="/arsiv"
+			>
+				{t('nav.archive')}
+			</a>
+			<span class="nav-dot" aria-hidden="true">·</span>
+			{#if user}
+				<a
+					class="nav-item nav-user"
+					class:active={pathname === '/sicil'}
+					href="/sicil"
+					title={t('nav.record')}
+				>
+					<span class="sr-only">{t('nav.record')}: </span>
+					<span class="nav-username">{user.username}</span>
+				</a>
+			{:else}
+				<a class="nav-item" class:active={pathname === '/giris'} href="/giris">
+					{t('nav.login')}
+				</a>
+			{/if}
+		</nav>
 
 		<div class="controls">
 			<button
@@ -122,18 +141,31 @@
 			</button>
 		</div>
 	</div>
+
+	{#if fileLabel || navLink}
+		<div class="dossier-subbar">
+			<div class="subbar-inner">
+				{#if fileLabel}
+					<div class="dossier-id" aria-label={fileLabel}>{fileLabel}</div>
+				{/if}
+				{#if navLink}
+					<a class="dossier-link" href={navLink.href}>{navLink.label}</a>
+				{/if}
+			</div>
+		</div>
+	{/if}
 </header>
 
 <style>
 	.topbar {
 		background: var(--paper-elevated);
 		border-bottom: 1px solid var(--border-hairline);
-		padding: var(--space-3) var(--space-4);
 	}
 
 	.topbar-inner {
 		max-width: 56rem;
 		margin: 0 auto;
+		padding: var(--space-3) var(--space-4);
 		display: grid;
 		grid-template-columns: 1fr auto 1fr;
 		align-items: center;
@@ -152,43 +184,60 @@
 		white-space: nowrap;
 	}
 
-	.center-meta {
+	.primary-nav {
 		justify-self: center;
-		display: flex;
+		display: inline-flex;
 		align-items: center;
-		justify-content: center;
-		flex-wrap: wrap;
-		gap: var(--space-2) var(--space-3);
+		gap: var(--space-2);
+		min-width: 0;
 	}
 
-	.dossier-id {
+	.nav-item {
 		font-family: var(--font-mono);
 		font-size: 0.78rem;
 		font-weight: 500;
-		letter-spacing: 0.08em;
+		letter-spacing: 0.04em;
 		color: var(--ink-muted);
-		text-transform: uppercase;
+		text-decoration: none;
+		padding: 3px 4px;
+		border-bottom: 1.5px solid transparent;
 		white-space: nowrap;
 	}
 
-	.topbar-nav {
+	.nav-item:hover {
+		color: var(--ink);
+	}
+
+	.nav-item.active {
+		color: var(--ink);
+		font-weight: 600;
+		border-bottom-color: var(--red);
+	}
+
+	.nav-user {
+		color: var(--blue);
+		font-weight: 600;
 		display: inline-flex;
 		align-items: center;
+		max-width: 14ch;
 	}
 
-	.dossier-link {
-		font-family: var(--font-mono);
-		font-size: 0.74rem;
-		font-weight: 600;
-		letter-spacing: 0.05em;
+	.nav-user.active {
 		color: var(--blue);
-		text-decoration: underline;
-		text-underline-offset: 3px;
+		border-bottom-color: var(--blue);
+	}
+
+	.nav-username {
+		overflow: hidden;
+		text-overflow: ellipsis;
 		white-space: nowrap;
 	}
 
-	.dossier-link:hover {
-		color: var(--ink);
+	.nav-dot {
+		color: var(--ink-subtle);
+		font-family: var(--font-mono);
+		font-size: 0.75rem;
+		opacity: 0.6;
 	}
 
 	.controls {
@@ -228,39 +277,86 @@
 		background: var(--red-wash);
 	}
 
-	@media (max-width: 600px) {
-		.topbar {
-			padding: var(--space-2) var(--space-3);
-		}
+	.dossier-subbar {
+		border-top: 1px solid var(--border-hairline);
+		background: color-mix(in srgb, var(--paper-recessed) 55%, var(--paper-elevated));
+	}
 
+	.subbar-inner {
+		max-width: 56rem;
+		margin: 0 auto;
+		padding: 6px var(--space-4);
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		flex-wrap: wrap;
+		gap: var(--space-1) var(--space-3);
+	}
+
+	.dossier-id {
+		font-family: var(--font-mono);
+		font-size: 0.74rem;
+		font-weight: 500;
+		letter-spacing: 0.08em;
+		color: var(--ink-muted);
+		text-transform: uppercase;
+		white-space: nowrap;
+	}
+
+	.dossier-link {
+		font-family: var(--font-mono);
+		font-size: 0.74rem;
+		font-weight: 600;
+		letter-spacing: 0.05em;
+		color: var(--blue);
+		text-decoration: underline;
+		text-underline-offset: 3px;
+		white-space: nowrap;
+	}
+
+	.dossier-link:hover {
+		color: var(--ink);
+	}
+
+	@media (max-width: 600px) {
 		.topbar-inner {
+			padding: var(--space-2) var(--space-3);
 			grid-template-columns: 1fr auto;
 			grid-template-rows: auto auto;
-			row-gap: var(--space-1);
+			row-gap: var(--space-2);
 		}
 
 		.wordmark {
 			font-size: 1.12rem;
 		}
 
-		.center-meta {
+		.primary-nav {
 			grid-column: 1 / -1;
 			grid-row: 2;
 			justify-self: start;
-			justify-content: flex-start;
+			gap: var(--space-2);
 		}
 
-		.dossier-id {
-			font-size: 0.72rem;
+		.nav-item {
+			font-size: 0.74rem;
 		}
 
-		.dossier-link {
-			font-size: 0.72rem;
+		.nav-user {
+			max-width: 12ch;
 		}
 
 		.controls {
 			grid-column: 2;
 			grid-row: 1;
+		}
+
+		.subbar-inner {
+			padding: 5px var(--space-3);
+		}
+
+		.dossier-id,
+		.dossier-link {
+			font-size: 0.7rem;
 		}
 	}
 </style>

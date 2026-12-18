@@ -36,6 +36,7 @@ export interface Card {
 }
 
 export interface Submission {
+	id: string;
 	confidences: number[];
 	dwell_ms: number[] | null;
 	submitted_at: string;
@@ -75,10 +76,31 @@ export interface RevealedCard {
 }
 
 export interface RevealedSubmission {
+	id: string;
 	confidences: number[];
 	dwell_ms: number[] | null;
 	submitted_at: string;
 	score: number | null;
+}
+
+export interface HistoryItem {
+	date: string;
+	number: number;
+	score: number;
+}
+
+export interface MeStats {
+	games_scored: number;
+	avg_score: number | null;
+	best_score: number | null;
+	lies_caught: number;
+	calibration: Record<string, [number, number]>;
+	mutations: Record<string, [number, number]>;
+	current_streak: number;
+	best_streak: number;
+	calibration_error: number | null;
+	calibration_grade: string | null;
+	history: HistoryItem[];
 }
 
 export interface SetStats {

@@ -105,6 +105,48 @@ export function trPercentAccusative(percent: number): string {
 	}
 }
 
+export function trPercentPossessive(percent: number): string {
+	const n = Math.round(Math.max(0, Math.min(100, percent)));
+	if (n === 100) return `%100'ü`;
+	const lastDigit = n % 10;
+	if (lastDigit !== 0) {
+		switch (lastDigit) {
+			case 1:
+			case 5:
+			case 8:
+				return `%${n}'i`;
+			case 2:
+			case 7:
+				return `%${n}'si`;
+			case 3:
+			case 4:
+				return `%${n}'ü`;
+			case 6:
+				return `%${n}'sı`;
+			case 9:
+				return `%${n}'u`;
+		}
+	}
+	switch (n) {
+		case 0:
+		case 40:
+		case 60:
+		case 90:
+			return `%${n}'ı`;
+		case 10:
+		case 30:
+			return `%${n}'u`;
+		case 20:
+		case 50:
+			return `%${n}'si`;
+		case 70:
+		case 80:
+			return `%${n}'i`;
+		default:
+			return `%${n}'i`;
+	}
+}
+
 export function formatMutationType(mutation: string | null | undefined): string {
 	if (!mutation) return '';
 	const key = `mutations.${mutation.toLowerCase()}`;

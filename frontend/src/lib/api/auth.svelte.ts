@@ -1,5 +1,5 @@
 import { apiFetch, applySession, clearSession, setAuthListener } from './client.ts';
-import type { TokenResponse, User } from './types.ts';
+import type { MeStats, TokenResponse, User } from './types.ts';
 
 export const currentUser = $state<{ value: User | null }>({
 	value: null
@@ -40,8 +40,40 @@ export async function logout(): Promise<void> {
 	}
 }
 
+export async function logoutAll(): Promise<void> {
+	try {
+		await apiFetch<void>('/auth/logout-all', {
+			method: 'POST',
+			skipAuthRetry: true
+		});
+	} finally {
+		clearSession();
+	}
+}
+
 export async function fetchMe(): Promise<User> {
 	const user = await apiFetch<User>('/me');
 	currentUser.value = user;
 	return user;
+}
+
+export async function updateMe(patch: { polygraph_opt_in: boolean }): Promise<User> {
+	const user = await apiFetch<User>('/me', {
+		method: 'PATCH',
+		body: JSON.stringify(patch)
+	});
+	currentUser.value = user;
+	return user;
+}
+
+export async function deleteMe(password: string): Promise<void> {
+	await apiFetch<void>('/me', {
+		method: 'DELETE',
+		body: JSON.stringify({ password })
+	});
+	clearSession();
+}
+
+export async function fetchMeStats(): Promise<MeStats> {
+	return apiFetch<MeStats>('/me/stats');
 }
