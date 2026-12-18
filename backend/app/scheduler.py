@@ -3,6 +3,7 @@
 - 09.00: açılış + yayın, ardından yedek kontrolü
 - Pazar 22.00: önümüzdeki 7 günün taslakları (haftalık üretim)
 - Her gün 12.00: yedek kontrolü (onaylı set < 3 ise uyarı)
+- Her gün 04.30: saklama süresi dolan misafir, rapor ve oturum kayıtlarını sil
 
 Gece yedeği (pg_dump) ve JWT anahtar dönüşü sunucu cron'unda çalışır (bkz. docs/DEPLOY.md).
 """
@@ -18,7 +19,7 @@ from app.config import get_settings
 from app.content.pipeline import execute_run, start_run
 from app.db import get_sessionmaker
 from app.game.calendar import TZ, utcnow
-from app.jobs import check_reserve, publish_and_reveal, report_failed_run
+from app.jobs import check_reserve, publish_and_reveal, purge_stale_data, report_failed_run
 from app.models import GenerationRun
 
 log = logging.getLogger("gy.scheduler")
@@ -34,6 +35,11 @@ async def job_publish() -> None:
 async def job_reserve() -> None:
     async with get_sessionmaker()() as session:
         await check_reserve(session, get_settings(), utcnow())
+
+
+async def job_purge() -> None:
+    async with get_sessionmaker()() as session:
+        await purge_stale_data(session, utcnow())
 
 
 async def job_weekly_generation() -> None:
@@ -54,6 +60,7 @@ def build_scheduler() -> AsyncIOScheduler:
         job_publish, CronTrigger(hour=9, minute=0, second=5, timezone=TZ), id="publish", **common
     )
     sched.add_job(job_reserve, CronTrigger(hour=12, minute=0, timezone=TZ), id="reserve", **common)
+    sched.add_job(job_purge, CronTrigger(hour=4, minute=30, timezone=TZ), id="purge", **common)
     sched.add_job(
         job_weekly_generation,
         CronTrigger(day_of_week="sun", hour=22, minute=0, timezone=TZ),

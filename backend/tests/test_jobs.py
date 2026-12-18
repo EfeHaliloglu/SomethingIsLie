@@ -49,8 +49,42 @@ def test_scheduler_jobs_use_istanbul_time(app) -> None:  # type: ignore[no-untyp
 
     sched = build_scheduler()
     jobs = {j.id: j for j in sched.get_jobs()}
-    assert set(jobs) == {"publish", "reserve", "weekly_generation"}
+    assert set(jobs) == {"publish", "reserve", "weekly_generation", "purge"}
     assert str(jobs["publish"].trigger.timezone) == "Europe/Istanbul"
     assert "hour='9'" in str(jobs["publish"].trigger)
     assert "day_of_week='sun'" in str(jobs["weekly_generation"].trigger)
     assert DailySet.__tablename__ == "daily_sets"
+
+
+async def test_purge_applies_retention(session) -> None:  # type: ignore[no-untyped-def]
+    import uuid
+    from datetime import timedelta
+
+    from sqlalchemy import func, select
+
+    from app.jobs import purge_stale_data
+    from app.models import Guest, Submission
+
+    now = datetime(2027, 12, 20, 12, 0, tzinfo=UTC)
+    old = now - timedelta(days=400)
+    dset = await make_set(session, date(2026, 12, 1), number=1)
+    stale = Guest(token_hash=uuid.uuid4().hex, created_at=old)
+    active = Guest(token_hash=uuid.uuid4().hex, created_at=old)
+    fresh = Guest(token_hash=uuid.uuid4().hex, created_at=now - timedelta(days=10))
+    session.add_all([stale, active, fresh])
+    await session.flush()
+    session.add(
+        Submission(
+            set_id=dset.id,
+            guest_id=active.id,
+            confidences=[20, 20, 20, 20, 20],
+            submitted_at=now - timedelta(days=30),
+        )
+    )
+    await session.commit()
+
+    result = await purge_stale_data(session, now)
+    assert result["guests"] == 1
+    left = set((await session.scalars(select(Guest.id))).all())
+    assert left == {active.id, fresh.id}
+    assert await session.scalar(select(func.count()).select_from(Submission)) == 1

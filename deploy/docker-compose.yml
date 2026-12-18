@@ -1,0 +1,85 @@
+# Üretim: tek Oracle Ampere A1 makinesi (ARM64). Kurulum: docs/DEPLOY.md
+# Sunucuda /opt/gunun-yalani/ altında bu dosya ve elle oluşturulmuş .env (chmod 600) durur.
+name: gunun-yalani
+
+x-logging: &logging
+  driver: json-file
+  options:
+    max-size: "10m"
+    max-file: "3"
+
+x-app: &app
+  image: ghcr.io/${GHCR_OWNER:?GHCR_OWNER .env içinde tanımlı olmalı}/gunun-yalani-api:${IMAGE_TAG:-latest}
+  env_file: .env
+  environment:
+    APP_ENV: production
+    TZ: Europe/Istanbul
+  restart: unless-stopped
+  depends_on:
+    db:
+      condition: service_healthy
+  networks: [internal]
+  logging: *logging
+
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: gy
+      POSTGRES_DB: gy
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?POSTGRES_PASSWORD .env içinde tanımlı olmalı}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U gy -d gy"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+    restart: unless-stopped
+    networks: [internal]
+    logging: *logging
+    # Port dışarı açılmaz.
+
+  api:
+    <<: *app
+    environment:
+      APP_ENV: production
+      TZ: Europe/Istanbul
+      # Yalnızca iç ağdaki Caddy ulaşabilir; X-Forwarded-For ona güvenilerek okunur.
+      FORWARDED_ALLOW_IPS: "*"
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request,sys; sys.exit(0 if urllib.request.urlopen('http://127.0.0.1:8000/api/v1/health', timeout=4).status == 200 else 1)"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 20s
+
+  scheduler:
+    <<: *app
+    command: ["python", "-m", "app.scheduler"]
+
+  web:
+    image: ghcr.io/${GHCR_OWNER}/gunun-yalani-web:${IMAGE_TAG:-latest}
+    environment:
+      DOMAIN: ${DOMAIN:?DOMAIN .env içinde tanımlı olmalı}
+    ports:
+      - "80:80"
+      - "443:443"
+      - "443:443/udp"
+    volumes:
+      - caddy_data:/data
+      - caddy_config:/config
+    depends_on:
+      api:
+        condition: service_healthy
+    restart: unless-stopped
+    networks: [internal]
+    logging: *logging
+
+volumes:
+  pgdata:
+  caddy_data:
+  caddy_config:
+
+networks:
+  internal:
