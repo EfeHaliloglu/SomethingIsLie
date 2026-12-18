@@ -1,0 +1,78 @@
+"""Zamanlanmış işler. Hepsi tekrar çalıştırılabilir (idempotent); saat parametre olarak gelir."""
+
+import logging
+from datetime import datetime
+
+from sqlalchemy import func, select, update
+from sqlalchemy.ext.asyncio import AsyncSession
+
+from app.alerts import send_alert
+from app.config import Settings
+from app.game.calendar import game_date, is_revealed
+from app.game.reveal import reveal_set
+from app.models import GenerationRun, SetStatus
+from app.models.game import DailySet
+
+log = logging.getLogger("gy.jobs")
+MIN_APPROVED_RESERVE = 3
+
+
+async def publish_and_reveal(session: AsyncSession, now: datetime) -> dict[str, int]:
+    """09.00 işi: açılış saati geçmiş setleri açar, bugünün setini `published` yapar."""
+    today = game_date(now)
+    revealed = 0
+    rows = (
+        await session.execute(
+            select(DailySet.id, DailySet.publish_date).where(
+                DailySet.revealed_at.is_(None),
+                DailySet.status.in_([SetStatus.APPROVED.value, SetStatus.PUBLISHED.value]),
+                DailySet.publish_date <= today,
+            )
+        )
+    ).all()
+    for set_id, d in rows:
+        if is_revealed(d, now) and await reveal_set(session, set_id, now):
+            revealed += 1
+    result = await session.execute(
+        update(DailySet)
+        .where(DailySet.publish_date == today, DailySet.status == SetStatus.APPROVED.value)
+        .values(status=SetStatus.PUBLISHED.value)
+    )
+    await session.commit()
+    published = int(getattr(result, "rowcount", 0) or 0)
+    log.info("09.00 işi: %d set açıldı, %d set yayında", revealed, published)
+    return {"revealed": revealed, "published": published}
+
+
+async def approved_reserve(session: AsyncSession, now: datetime) -> int:
+    return int(
+        await session.scalar(
+            select(func.count())
+            .select_from(DailySet)
+            .where(
+                DailySet.publish_date > game_date(now),
+                DailySet.status == SetStatus.APPROVED.value,
+            )
+        )
+        or 0
+    )
+
+
+async def check_reserve(session: AsyncSession, settings: Settings, now: datetime) -> int:
+    n = await approved_reserve(session, now)
+    if n < MIN_APPROVED_RESERVE:
+        await send_alert(
+            settings,
+            f"Günün Yalanı: yedekte yalnızca {n} onaylı set var (en az {MIN_APPROVED_RESERVE}). "
+            "Admin panelinden taslakları onaylayın.",
+        )
+    return n
+
+
+async def report_failed_run(settings: Settings, run: GenerationRun) -> None:
+    if run.status in ("failed", "partial"):
+        await send_alert(
+            settings,
+            f"Günün Yalanı: üretim hattı '{run.status}' bitti "
+            f"({run.sets_created} set üretildi). Ayrıntı: /admin, çalışma {run.id}.",
+        )
