@@ -294,7 +294,7 @@ test.describe('F5 — Sicil, Arşiv, Giriş, Arka oda, KVKK, paylaşım', () => 
 		await page.screenshot({ path: 'test-results/arka-oda.png', fullPage: true });
 
 		await page.goto('/kvkk');
-		await expect(page.getByRole('heading', { name: 'KVKK Aydınlatma Metni' })).toBeVisible({
+		await expect(page.getByRole('heading', { name: 'Kişisel Verilerin Korunması Aydınlatma Metni' })).toBeVisible({
 			timeout: 15_000
 		});
 		await expect(page.locator('footer')).toContainText('CC BY-SA');
