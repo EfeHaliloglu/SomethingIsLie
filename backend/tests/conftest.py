@@ -7,6 +7,7 @@ import base64
 import json
 import os
 import secrets
+import uuid
 from collections.abc import AsyncIterator, Iterator
 
 import pytest
@@ -151,9 +152,10 @@ async def make_set(  # type: ignore[no-untyped-def]
 ):
     from app.models import Card, DailySet, Source
 
+    tag = uuid.uuid4().hex[:8]
     src = Source(
         lang="en",
-        title=f"Test {publish_date}",
+        title=f"Test {publish_date} {tag}",
         url=f"https://en.wikipedia.org/w/index.php?oldid={publish_date.toordinal()}",
         oldid=publish_date.toordinal(),
     )

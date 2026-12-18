@@ -2,6 +2,7 @@
 
 from app.models.auth import ApiKey, Guest, RefreshToken, Role, User
 from app.models.base import Base
+from app.models.content import GenerationRun
 from app.models.game import (
     PLAYABLE_STATUSES,
     Card,
@@ -22,6 +23,7 @@ __all__ = [
     "Card",
     "CardReport",
     "DailySet",
+    "GenerationRun",
     "Guest",
     "MutationType",
     "RefreshToken",

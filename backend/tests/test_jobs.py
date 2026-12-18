@@ -1,0 +1,56 @@
+"""Zamanlanmış işler: açılış/yayın, yedek uyarısı, zamanlayıcı tanımları."""
+
+from datetime import UTC, date, datetime
+
+from app.config import get_settings
+from app.jobs import check_reserve, publish_and_reveal
+from app.models import DailySet
+from tests.conftest import make_set
+
+NINE_AM_19 = datetime(2026, 12, 19, 6, 0, 5, tzinfo=UTC)
+
+
+async def test_nine_am_job_reveals_yesterday_and_publishes_today(session) -> None:  # type: ignore[no-untyped-def]
+    y = await make_set(session, date(2026, 12, 18), number=1)
+    t = await make_set(session, date(2026, 12, 19), number=2)
+    f = await make_set(session, date(2026, 12, 20), number=3)
+
+    first = await publish_and_reveal(session, NINE_AM_19)
+    assert first == {"revealed": 1, "published": 1}
+    again = await publish_and_reveal(session, NINE_AM_19)
+    assert again == {"revealed": 0, "published": 0}
+
+    for obj in (y, t, f):
+        await session.refresh(obj)
+    assert y.status == "revealed" and y.revealed_at is not None
+    assert t.status == "published" and t.revealed_at is None
+    assert f.status == "approved"
+
+
+async def test_reserve_alert_when_fewer_than_three(session, caplog) -> None:  # type: ignore[no-untyped-def]
+    now = datetime(2026, 12, 18, 12, 0, tzinfo=UTC)
+    await make_set(session, date(2026, 12, 19), number=1)
+    await make_set(session, date(2026, 12, 20), number=2, status="draft")
+    with caplog.at_level("WARNING", logger="gy.alerts"):
+        n = await check_reserve(session, get_settings(), now)
+    assert n == 1
+    assert "yalnızca 1 onaylı set" in caplog.text
+
+    await make_set(session, date(2026, 12, 21), number=3)
+    await make_set(session, date(2026, 12, 22), number=4)
+    caplog.clear()
+    with caplog.at_level("WARNING", logger="gy.alerts"):
+        assert await check_reserve(session, get_settings(), now) == 3
+    assert caplog.text == ""
+
+
+def test_scheduler_jobs_use_istanbul_time(app) -> None:  # type: ignore[no-untyped-def]
+    from app.scheduler import build_scheduler
+
+    sched = build_scheduler()
+    jobs = {j.id: j for j in sched.get_jobs()}
+    assert set(jobs) == {"publish", "reserve", "weekly_generation"}
+    assert str(jobs["publish"].trigger.timezone) == "Europe/Istanbul"
+    assert "hour='9'" in str(jobs["publish"].trigger)
+    assert "day_of_week='sun'" in str(jobs["weekly_generation"].trigger)
+    assert DailySet.__tablename__ == "daily_sets"

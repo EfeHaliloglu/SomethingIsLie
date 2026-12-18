@@ -17,7 +17,7 @@ Ana belge: [`docs/ROADMAP.md`](docs/ROADMAP.md). Bu dosya onun uygulama planı: 
 | F0 | Temel iskelet | `uv run pytest` ve `pnpm check` yeşil, CI dosyası hazır, `docker compose up` ile api+db ayağa kalkıyor | ✅ |
 | F1 | Kimlik ve güvenlik | Kayıt/giriş/refresh/rotation/reuse/logout/api-key testleri gerçek Postgres'te yeşil | ✅ |
 | F2 | Oyun çekirdeği | Seed ile bugünün seti oynanabiliyor, açılış işi puanı hesaplıyor, sızıntı testi yeşil | ✅ |
-| F3 | İçerik motoru | Kayıtlı LLM yanıtlarıyla hat uçtan uca bir set üretiyor, alıntı filtresi testli, admin onaylayabiliyor | ⬜ |
+| F3 | İçerik motoru | Kayıtlı LLM yanıtlarıyla hat uçtan uca bir set üretiyor, alıntı filtresi testli, admin onaylayabiliyor | ✅ |
 | F4 | Yalan Makinesi arayüzü | Bugün + Açılış ekranları gerçek API'ye bağlı, klavyeyle oynanabiliyor, reduced-motion çalışıyor | ⬜ |
 | F5 | Sicil ve paylaşım | Sicil, arşiv, OG görseli, Arka oda tamam | ⬜ |
 | F6 | Yayın hazırlığı | Üretim compose + Caddy + deploy workflow + yedek scripti + `docs/DEPLOY.md` | ⬜ |
@@ -52,13 +52,16 @@ Ana belge: [`docs/ROADMAP.md`](docs/ROADMAP.md). Bu dosya onun uygulama planı: 
 
 ## F3 · İçerik motoru
 
-- [ ] `llm/provider.py` arayüzü + `anthropic_provider.py` (structured output) + `FakeProvider` (fikstür) — Claude
-- [ ] `content/wiki.py` (MediaWiki API, kategori izin listesi, oldid) — Neon
-- [ ] `content/extract.py` + birebir alıntı doğrulaması (normalize edilmiş eşleşme) — Claude
-- [ ] `mutate.py`, `verify.py` (çelişki), kör çözücü, üslup/uzunluk kontrolü — Neon brief + Claude inceleme
-- [ ] `pipeline.py` + `generation_runs` + `prompts/` v1 — Claude
-- [ ] Admin uçları + sade `/admin` sayfası, rapor listesi — Neon
-- [ ] `scheduler.py`: 09.00 yayın/açılış, Pazar 22.00 üretim, "yedekte < 3 set" uyarısı (log + opsiyonel Telegram webhook) — Claude
+- [x] `llm/provider.py` arayüzü + `anthropic_provider.py` (structured output, Sonnet 5.5 + sunucu tarafı ret yedeği, Haiku 5.5 kör çözücü) + `FakeProvider` — Claude
+- [x] `content/wiki.py` (MediaWiki API, oldid, bölüm kırpma, 429 geri çekilme ≤60 sn) — Neon, Claude inceledi
+- [x] `content/verify.py` birebir alıntı doğrulaması (normalize edilmiş, çok parçalı " […] ") — Claude
+- [x] `content/topics.py` konu havuzu (8 kategori, ~190 madde) + yasak konu anahtar kelime filtresi — Claude
+- [x] `pipeline.py`: çıkar → alıntı doğrula → boz → Türkçe yaz (uzunluk/üslup) → kart-alıntı denetimi (doğru=destekli, yalan=çelişik) → kör çözücü (≥%60 güven = fazla kolay → yeniden boz) → taslak — Claude
+- [x] `generation_runs` tablosu + migration, `prompts/v1/` (sürümlü istemler) — Claude
+- [x] Admin uçları (`/admin/sets`, onay/ret/düzenleme, raporlar, `/admin/generate`, çalışmalar, özet) — Neon; Claude: çift tetikleme 409, çakışan onay 409
+- [x] `scheduler.py` + `jobs.py`: 09.00 açılış/yayın (idempotent, başlangıçta telafi), Pazar 22.00 üretim, 12.00 yedek kontrolü; `alerts.py` (log + opsiyonel Telegram) — Claude
+- [x] `cli.py generate --days N` (elle üretim) — Claude
+- [ ] Sade `/admin` sayfası → F4 dalında (frontend aynı dalda toplansın diye)
 
 ## F4 · Yalan Makinesi arayüzü
 
@@ -101,3 +104,4 @@ Ana belge: [`docs/ROADMAP.md`](docs/ROADMAP.md). Bu dosya onun uygulama planı: 
 - 2026-12-19: Neon her görevde `--effort high` ile çalıştırılıyor (kullanıcı isteği).
 
 - 2026-12-18: Roadmap güncellendi — misafir token'ı (HttpOnly çerez + hash), `card_reports`, `PATCH/DELETE /me`, `daily_sets.number`, 09.00–09.00 oyun günü, model adları (Sonnet 5.5 / Haiku 5.5), F6'da sahibe bırakılan adımlar ayrıldı.
+- **2026-12-19 · F3:** Reddedilen set tarih/numarayı bloke etmesin diye `daily_sets.publish_date` ve `number` tekilliği kısmi indekse (`status <> 'rejected'`) çevrildi. Set numarası yayın tarihinden türetiliyor (oyuncu "Dosya No."yu tarih sırasıyla görür). Kör çözücü yalana ≥%60 güven verirse set "fazla kolay" sayılıp yalan yeniden üretiliyor (en fazla 3 deneme). Üretim modeli Sonnet 5.5 + sunucu tarafı ret yedeği (`fallbacks: "default"`), kör çözücü Haiku 5.5 (low effort).

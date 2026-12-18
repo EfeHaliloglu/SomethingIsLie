@@ -13,12 +13,14 @@ from sqlalchemy import (
     DateTime,
     Float,
     ForeignKey,
+    Index,
     Integer,
     SmallInteger,
     String,
     Text,
     UniqueConstraint,
     func,
+    text,
 )
 from sqlalchemy.dialects.postgresql import ARRAY, JSONB
 from sqlalchemy.orm import Mapped, mapped_column, relationship
@@ -67,10 +69,23 @@ class DailySet(IdMixin, CreatedAtMixin, Base):
             name="status_valid",
         ),
         CheckConstraint("lie_position BETWEEN 1 AND 5", name="lie_position_range"),
+        # Reddedilen set tarihi ve numarayı bloke etmez; yerine yeni taslak üretilebilir.
+        Index(
+            "uq_daily_sets_publish_date_active",
+            "publish_date",
+            unique=True,
+            postgresql_where=text("status <> 'rejected'"),
+        ),
+        Index(
+            "uq_daily_sets_number_active",
+            "number",
+            unique=True,
+            postgresql_where=text("status <> 'rejected'"),
+        ),
     )
 
-    number: Mapped[int] = mapped_column(Integer, unique=True, nullable=False)
-    publish_date: Mapped[date] = mapped_column(Date, unique=True, nullable=False)
+    number: Mapped[int] = mapped_column(Integer, nullable=False)
+    publish_date: Mapped[date] = mapped_column(Date, nullable=False)
     status: Mapped[str] = mapped_column(String(16), nullable=False, default=SetStatus.DRAFT.value)
     lie_position: Mapped[int] = mapped_column(SmallInteger, nullable=False)
     difficulty: Mapped[float | None] = mapped_column(Float)
