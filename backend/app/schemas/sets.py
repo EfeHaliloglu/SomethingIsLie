@@ -45,6 +45,7 @@ class RevealedCardOut(BaseModel):
     is_lie: bool
     true_text: str | None
     mutation_type: str | None
+    why_plausible: str | None
     source_quote: str
     source: SourceOut
 

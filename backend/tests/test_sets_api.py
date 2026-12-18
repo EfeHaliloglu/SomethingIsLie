@@ -108,6 +108,8 @@ async def test_past_set_reveals_answer_sources_and_stats(client, session, clock)
     assert lie["is_lie"] is True
     assert lie["true_text"].startswith("GERCEK-METIN")
     assert lie["mutation_type"] == "number"
+    assert lie["why_plausible"] == "MAKUL-SIZMAMALI"
+    assert body["cards"][0]["why_plausible"] is None
     assert lie["source"]["url"].startswith("https://en.wikipedia.org/")
     assert lie["source"]["oldid"] > 0
     assert body["cards"][0]["is_lie"] is False
