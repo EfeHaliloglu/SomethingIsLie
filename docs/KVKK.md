@@ -10,6 +10,8 @@ Bu metin, 6698 sayılı Kişisel Verilerin Korunması Kanunu ("KVKK") madde 10 u
 [VERİ SORUMLUSUNUN ADI SOYADI / UNVANI]
 İletişim: [İLETİŞİM E-POSTA ADRESİ]
 
+> Bu metin arayüzde `/kvkk` sayfasında (`frontend/src/routes/kvkk/+page.svelte`) gösterilir; değiştirirken ikisini birlikte güncelleyin.
+
 ## 2. Hangi verileri işliyoruz?
 
 | Veri | Ne zaman | Neden |
@@ -18,6 +20,7 @@ Bu metin, 6698 sayılı Kişisel Verilerin Korunması Kanunu ("KVKK") madde 10 u
 | Misafir kimliği (rastgele bir belirtecin özeti) | Hesapsız oynarsanız | Aynı gün iki kez oynanmasını önlemek, sonuçlarınızı göstermek |
 | Oyun kayıtları: güven dağılımınız, mühür zamanı, puan | Her oyunda | Puanlama, seri, kalibrasyon ve sicil istatistikleri |
 | Kart başına toplam okuma süresi (saniye) | Ayarlardan kapatmadıysanız | "Senin poligrafın" özelliği ve toplu istatistikler |
+| Oturum kayıtları: oturum belirtecinin özeti, tarayıcı bilgisi (User-Agent) | Giriş yaptığınızda | Oturumu güvenle yenilemek, şüpheli kullanımı fark etmek; süresi dolan kayıtlar en geç 30 gün sonra silinir |
 | Hata bildirimi metni | Bir kartı bildirirseniz | İçeriğin düzeltilmesi |
 | IP adresi | Her istekte, kısa süreli | Güvenlik ve kötüye kullanımı önleme (hız sınırı); kalıcı olarak saklanmaz |
 | Sunucu kayıtları (zaman, istek yolu, durum kodu) | Her istekte | Hizmetin işletilmesi ve hata ayıklama; boyutu sınırlıdır (servis başına en fazla 30 MB), eskiyen kayıtlar otomatik silinir |
@@ -29,14 +32,14 @@ görüntüsü kaydedilmez.
 ## 3. Hukuki sebepler
 
 - Hesap ve oyun verileri: sözleşmenin kurulması ve ifası için gerekli olması (KVKK m. 5/2-c).
-- Güvenlik kayıtları ve IP adresi: veri sorumlusunun meşru menfaati (m. 5/2-f).
+- Güvenlik ve oturum kayıtları, IP adresi: veri sorumlusunun meşru menfaati (m. 5/2-f).
 - Okuma süresi: meşru menfaat (m. 5/2-f); ayarlardan dilediğiniz zaman kapatabilirsiniz.
 
 ## 4. Çerezler ve yerel depolama
 
 Yalnızca hizmet için zorunlu, **HttpOnly** ve **Secure** çerezler kullanılır: oturum yenileme
 çerezi (`gy_refresh`, en fazla 7 gün) ve misafir çerezi (`gy_guest`). Tarayıcının yerel
-deposunda yalnızca tema tercihi (açık/karanlık) tutulur. Reklam, analitik ya da üçüncü taraf
+deposunda yalnızca tema (açık/karanlık) ve okuma süresi tercihi tutulur. Reklam, analitik ya da üçüncü taraf
 çerezi yoktur.
 
 ## 5. Aktarım

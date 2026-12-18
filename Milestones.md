@@ -19,8 +19,8 @@ Ana belge: [`docs/ROADMAP.md`](docs/ROADMAP.md). Bu dosya onun uygulama planı: 
 | F2 | Oyun çekirdeği | Seed ile bugünün seti oynanabiliyor, açılış işi puanı hesaplıyor, sızıntı testi yeşil | ✅ |
 | F3 | İçerik motoru | Kayıtlı LLM yanıtlarıyla hat uçtan uca bir set üretiyor, alıntı filtresi testli, admin onaylayabiliyor | ✅ |
 | F4 | Yalan Makinesi arayüzü | Bugün + Açılış ekranları gerçek API'ye bağlı, klavyeyle oynanabiliyor, reduced-motion çalışıyor | ✅ |
-| F5 | Sicil ve paylaşım | Sicil, arşiv, OG görseli, Arka oda tamam | ⬜ |
-| F6 | Yayın hazırlığı | Üretim compose + Caddy + deploy workflow + yedek scripti + `docs/DEPLOY.md` | ⬜ |
+| F5 | Sicil ve paylaşım | Sicil, arşiv, OG görseli, Arka oda tamam | ✅ |
+| F6 | Yayın hazırlığı | Üretim compose + Caddy + deploy workflow + yedek scripti + `docs/DEPLOY.md` | ✅ kod tarafı · sunucu ve beta proje sahibinde |
 | F7 | Sonrası | Masa, Telegram botu, ses, İngilizce | ⬜ |
 
 ## F0 · Temel
@@ -75,17 +75,17 @@ Ana belge: [`docs/ROADMAP.md`](docs/ROADMAP.md). Bu dosya onun uygulama planı: 
 
 ## F5 · Sicil ve paylaşım
 
-- [ ] `/sicil` kalibrasyon eğrisi (el çizimi SVG), seri, mutasyon profili — Neon
-- [ ] `/arsiv` takvim + puansız oynama — Neon
-- [ ] OG görseli (Pillow, cevapsız) — Claude
-- [ ] `/arka-oda` sayfası (lisans/atıf dahil), `/giris` — Neon
+- [x] `/sicil` kalibrasyon eğrisi (el çizimi SVG), seri, mutasyon profili — Neon
+- [x] `/arsiv` takvim + puansız oynama — Neon
+- [x] OG görseli (Pillow, cevapsız) — Claude
+- [x] `/arka-oda` sayfası (lisans/atıf dahil), `/giris` — Neon
 
 ## F6 · Yayın hazırlığı
 
-- [ ] `deploy/docker-compose.yml`, `Caddyfile` (güvenlik başlıkları, CSP), `backup.sh` — Claude
-- [ ] `deploy.yml` (ARM64 buildx → GHCR → SSH) — Claude
-- [ ] `docs/DEPLOY.md`: Oracle kurulumu, iptables, SSH sertleştirme, DuckDNS, PAYG + bütçe uyarısı, UptimeRobot — Claude
-- [ ] KVKK aydınlatma metni sayfası — Claude
+- [x] `deploy/docker-compose.yml`, `Caddyfile` (güvenlik başlıkları, CSP), `backup.sh` — Claude
+- [x] `deploy.yml` (ARM64 buildx → GHCR → SSH) — Claude
+- [x] `docs/DEPLOY.md`: Oracle kurulumu, iptables, SSH sertleştirme, DuckDNS, PAYG + bütçe uyarısı, UptimeRobot — Claude
+- [x] KVKK aydınlatma metni sayfası — Claude
 - [ ] (Proje sahibi) Makineyi aç, alan adını bağla, `.env`'yi oluştur, kapalı betayı yürüt
 
 ## F7 · Sonrası
@@ -106,3 +106,5 @@ Ana belge: [`docs/ROADMAP.md`](docs/ROADMAP.md). Bu dosya onun uygulama planı: 
 - 2026-12-18: Roadmap güncellendi — misafir token'ı (HttpOnly çerez + hash), `card_reports`, `PATCH/DELETE /me`, `daily_sets.number`, 09.00–09.00 oyun günü, model adları (Sonnet 5.5 / Haiku 5.5), F6'da sahibe bırakılan adımlar ayrıldı.
 - **2026-12-19 · F3:** Reddedilen set tarih/numarayı bloke etmesin diye `daily_sets.publish_date` ve `number` tekilliği kısmi indekse (`status <> 'rejected'`) çevrildi. Set numarası yayın tarihinden türetiliyor (oyuncu "Dosya No."yu tarih sırasıyla görür). Kör çözücü yalana ≥%60 güven verirse set "fazla kolay" sayılıp yalan yeniden üretiliyor (en fazla 3 deneme). Üretim modeli Sonnet 5.5 + sunucu tarafı ret yedeği (`fallbacks: "default"`), kör çözücü Haiku 5.5 (low effort).
 - **2026-12-19 · F4:** Bugün ve Açılış ekranları Neon'dan, Claude incelemesiyle. API istemcisinde access token yalnızca bellekte; sekmeler arası yenileme Web Locks ile tek uçuşlu (refresh rotation'da sahte "yeniden kullanım" alarmını önler). Açılmış yalan kartında `why_plausible` API'ye eklendi. E2E testleri Playwright ile; API portu `VITE_API_PROXY` ile seçiliyor.
+- **2026-12-19 · F5:** Paylaşım görseli sunucuda Pillow ile; kart metni ve yalanın yeri asla yer almaz, açılıştan önce yalnızca "mühürlendi". Kalibrasyon notu ECE'den (kova orta noktası vs gerçekleşen oran), en az 3 oyun. Arşiv denemesi istemcide puanlanır, sunucuya gönderilmez.
+- **2026-12-19 · F6:** İki imaj (`api`, `web` = frontend + Caddy), ARM64, GHCR. Getirme direktifleri SvelteKit'in hash'li `<meta>` CSP'sinde, `frame-ancestors` vb. Caddy başlığında. Yedek ve JWT dönüşü sunucu cron'unda (`.env` değişince `force-recreate`). SSH dağıtımı `DEPLOY_ENABLED` değişkeniyle açılır; host anahtarı sabitlenmiş. KVKK metnindeki saklama süreleri 04.30 temizlik işiyle uygulanıyor.
