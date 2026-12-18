@@ -18,7 +18,7 @@ Ana belge: [`docs/ROADMAP.md`](docs/ROADMAP.md). Bu dosya onun uygulama planı: 
 | F1 | Kimlik ve güvenlik | Kayıt/giriş/refresh/rotation/reuse/logout/api-key testleri gerçek Postgres'te yeşil | ✅ |
 | F2 | Oyun çekirdeği | Seed ile bugünün seti oynanabiliyor, açılış işi puanı hesaplıyor, sızıntı testi yeşil | ✅ |
 | F3 | İçerik motoru | Kayıtlı LLM yanıtlarıyla hat uçtan uca bir set üretiyor, alıntı filtresi testli, admin onaylayabiliyor | ✅ |
-| F4 | Yalan Makinesi arayüzü | Bugün + Açılış ekranları gerçek API'ye bağlı, klavyeyle oynanabiliyor, reduced-motion çalışıyor | ⬜ |
+| F4 | Yalan Makinesi arayüzü | Bugün + Açılış ekranları gerçek API'ye bağlı, klavyeyle oynanabiliyor, reduced-motion çalışıyor | ✅ |
 | F5 | Sicil ve paylaşım | Sicil, arşiv, OG görseli, Arka oda tamam | ⬜ |
 | F6 | Yayın hazırlığı | Üretim compose + Caddy + deploy workflow + yedek scripti + `docs/DEPLOY.md` | ⬜ |
 | F7 | Sonrası | Masa, Telegram botu, ses, İngilizce | ⬜ |
@@ -61,17 +61,17 @@ Ana belge: [`docs/ROADMAP.md`](docs/ROADMAP.md). Bu dosya onun uygulama planı: 
 - [x] Admin uçları (`/admin/sets`, onay/ret/düzenleme, raporlar, `/admin/generate`, çalışmalar, özet) — Neon; Claude: çift tetikleme 409, çakışan onay 409
 - [x] `scheduler.py` + `jobs.py`: 09.00 açılış/yayın (idempotent, başlangıçta telafi), Pazar 22.00 üretim, 12.00 yedek kontrolü; `alerts.py` (log + opsiyonel Telegram) — Claude
 - [x] `cli.py generate --days N` (elle üretim) — Claude
-- [ ] Sade `/admin` sayfası → F4 dalında (frontend aynı dalda toplansın diye)
+- [x] Sade `/admin` sayfası (F4b) — Neon
 
 ## F4 · Yalan Makinesi arayüzü
 
-- [ ] Yazı tipleri (Fraunces, Newsreader, IBM Plex Mono — self-hosted), kağıt dokusu, karanlık oda — Neon
-- [ ] `lib/api`: bellekte access token, sessiz yenileme, misafir akışı — Claude
-- [ ] `Needle.svelte` (canvas iğne, davranışa bağlı titreme, kart başına şerit kaydı) — Neon, Claude inceler
-- [ ] `InkWell.svelte` (basılı tut → mürekkep, çift dokunuş geri al, klavye ±5, aria) — Neon, Claude inceler
-- [ ] `Stamp.svelte`, `TearReveal.svelte` — Neon
-- [ ] Bugün (`/`) ve Açılış (`/dosya/[tarih]`) ekranları — Neon + Claude
-- [ ] Erişilebilirlik ve `prefers-reduced-motion` taraması — Claude
+- [x] Yazı tipleri (Fraunces, Newsreader, IBM Plex Mono — self-hosted), kağıt dokusu, karanlık oda — Neon
+- [x] `lib/api`: bellekte access token, sessiz yenileme, misafir akışı — Claude
+- [x] `Needle.svelte` (canvas iğne, davranışa bağlı titreme, kart başına şerit kaydı) — Neon, Claude inceler
+- [x] `InkWell.svelte` (basılı tut → mürekkep, çift dokunuş geri al, klavye ±5, aria) — Neon, Claude inceler
+- [x] `Stamp.svelte`, `TearReveal.svelte` — Neon
+- [x] Bugün (`/`) ve Açılış (`/dosya/[tarih]`) ekranları — Neon + Claude
+- [x] Erişilebilirlik ve `prefers-reduced-motion` taraması — Claude
 
 ## F5 · Sicil ve paylaşım
 
@@ -105,3 +105,4 @@ Ana belge: [`docs/ROADMAP.md`](docs/ROADMAP.md). Bu dosya onun uygulama planı: 
 
 - 2026-12-18: Roadmap güncellendi — misafir token'ı (HttpOnly çerez + hash), `card_reports`, `PATCH/DELETE /me`, `daily_sets.number`, 09.00–09.00 oyun günü, model adları (Sonnet 5.5 / Haiku 5.5), F6'da sahibe bırakılan adımlar ayrıldı.
 - **2026-12-19 · F3:** Reddedilen set tarih/numarayı bloke etmesin diye `daily_sets.publish_date` ve `number` tekilliği kısmi indekse (`status <> 'rejected'`) çevrildi. Set numarası yayın tarihinden türetiliyor (oyuncu "Dosya No."yu tarih sırasıyla görür). Kör çözücü yalana ≥%60 güven verirse set "fazla kolay" sayılıp yalan yeniden üretiliyor (en fazla 3 deneme). Üretim modeli Sonnet 5.5 + sunucu tarafı ret yedeği (`fallbacks: "default"`), kör çözücü Haiku 5.5 (low effort).
+- **2026-12-19 · F4:** Bugün ve Açılış ekranları Neon'dan, Claude incelemesiyle. API istemcisinde access token yalnızca bellekte; sekmeler arası yenileme Web Locks ile tek uçuşlu (refresh rotation'da sahte "yeniden kullanım" alarmını önler). Açılmış yalan kartında `why_plausible` API'ye eklendi. E2E testleri Playwright ile; API portu `VITE_API_PROXY` ile seçiliyor.

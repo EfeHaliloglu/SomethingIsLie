@@ -192,7 +192,7 @@
         {
           "position": 4,
           "category": "doga",
-          "text": "Çita dünyanın en hızlı kara hayvanıdır: güvenilir ölçümlere göre saatte 130 kilometreye kadar koşabilir ve 0'dan 97 km/s hıza üç saniyeden kısa sürede çıkar.",
+          "text": "Çita dünyanın en hızlı kara hayvanıdır: güvenilir ölçümlere göre saatte 130 kilometreye kadar koşabilir ve 0'dan 97 km/sa hıza üç saniyeden kısa sürede çıkar.",
           "is_lie": true,
           "source": {
             "lang": "en",
@@ -202,7 +202,7 @@
           },
           "source_quote": "The highest reliably reported running speed is 104 km/h (65 mph). […] A popular figure of 114 km/h (71 mph) has been discredited due to a faulty measurement method. […] But the cheetah has an exceptional acceleration, from 0 to 97 km/h (0 to 60 mph) in less than 3 seconds.",
           "mutation_type": "number",
-          "true_text": "Çita dünyanın en hızlı kara hayvanıdır, ama güvenilir biçimde ölçülen en yüksek hızı saatte 104 km'dir. Sık duyulan 114 km/s rakamı hatalı bir ölçüme dayanır.",
+          "true_text": "Çita dünyanın en hızlı kara hayvanıdır, ama güvenilir biçimde ölçülen en yüksek hızı saatte 104 km'dir. Sık duyulan 114 km/sa rakamı hatalı bir ölçüme dayanır.",
           "why_plausible": "Çitanın hızı için abartılı rakamlar yaygın olarak dolaşır; karttaki ivmelenme bilgisi gerçek olduğu için yanındaki sahte sayıya da güven taşır."
         },
         {
