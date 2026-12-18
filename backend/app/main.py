@@ -4,7 +4,7 @@ from fastapi import APIRouter, FastAPI
 from slowapi import _rate_limit_exceeded_handler
 from slowapi.errors import RateLimitExceeded
 
-from app.api import admin, auth, guests, health, keys, me, sets
+from app.api import admin, auth, guests, health, keys, me, sets, share
 from app.config import get_settings
 from app.ratelimit import limiter
 
@@ -25,7 +25,7 @@ def create_app() -> FastAPI:
     app.add_exception_handler(RateLimitExceeded, _rate_limit_exceeded_handler)  # type: ignore[arg-type]
 
     v1 = APIRouter(prefix=API_PREFIX)
-    for module in (health, auth, guests, me, keys, sets, admin):
+    for module in (health, auth, guests, me, keys, sets, admin, share):
         v1.include_router(module.router)
     app.include_router(v1)
     return app

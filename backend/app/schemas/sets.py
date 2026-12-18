@@ -81,6 +81,7 @@ class SubmissionOut(BaseModel):
 
     model_config = ConfigDict(from_attributes=True)
 
+    id: uuid.UUID
     confidences: list[int]
     dwell_ms: list[int] | None
     submitted_at: datetime
@@ -89,6 +90,7 @@ class SubmissionOut(BaseModel):
 class RevealedSubmissionOut(BaseModel):
     model_config = ConfigDict(from_attributes=True)
 
+    id: uuid.UUID
     confidences: list[int]
     dwell_ms: list[int] | None
     submitted_at: datetime
@@ -167,4 +169,6 @@ class MeStatsOut(BaseModel):
     mutations: dict[str, list[int]] = Field(default_factory=dict)
     current_streak: int = 0
     best_streak: int = 0
+    calibration_error: float | None = None
+    calibration_grade: str | None = None
     history: list[HistoryItem] = Field(default_factory=list)
