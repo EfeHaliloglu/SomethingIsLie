@@ -1,9 +1,12 @@
 """FastAPI uygulaması."""
 
 from fastapi import APIRouter, FastAPI
+from slowapi import _rate_limit_exceeded_handler
+from slowapi.errors import RateLimitExceeded
 
-from app.api import health
+from app.api import auth, guests, health, keys, me
 from app.config import get_settings
+from app.ratelimit import limiter
 
 API_PREFIX = "/api/v1"
 
@@ -17,8 +20,13 @@ def create_app() -> FastAPI:
         redoc_url=None,
         openapi_url=None if settings.is_production else "/api/openapi.json",
     )
+    limiter.enabled = settings.rate_limit_enabled
+    app.state.limiter = limiter
+    app.add_exception_handler(RateLimitExceeded, _rate_limit_exceeded_handler)  # type: ignore[arg-type]
+
     v1 = APIRouter(prefix=API_PREFIX)
-    v1.include_router(health.router)
+    for module in (health, auth, guests, me, keys):
+        v1.include_router(module.router)
     app.include_router(v1)
     return app
 

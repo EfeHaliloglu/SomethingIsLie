@@ -165,7 +165,7 @@ Refresh token yüksek entropili rastgele bir değer olduğu için SHA-256 yeterl
 2. Sunucu token'ı bulur. Geçerliyse `used_at` işaretlenir, aynı ailede yeni bir refresh token (yeni 7 gün) ve yeni access token döner.
 3. **Tekrar kullanım tespiti:** Daha önce kullanılmış bir refresh token gelirse token çalınmış sayılır. O ailedeki tüm token'lar iptal edilir, kullanıcı her cihazda yeniden giriş yapar.
 4. Çıkış mevcut aileyi iptal eder. "Tüm cihazlardan çık" kullanıcının bütün ailelerini iptal eder.
-5. **İmza anahtarı dönüşü:** `.env`'de birden fazla anahtar `kid` ile tutulur. Yeni token'lar güncel anahtarla imzalanır, eski anahtar 10 dakika daha doğrulamada kabul edilir. `python -m app.cli rotate-jwt-key` 30 günde bir cron ile çalışır.
+5. **İmza anahtarı dönüşü:** `.env`'de birden fazla anahtar `kid` ile tutulur. Yeni token'lar güncel anahtarla imzalanır, eski anahtar 10 dakika daha doğrulamada kabul edilir. `python -m app.cli rotate-jwt-key` 30 günde bir sunucu cron'u ile çalışır ve ardından `api` konteyneri yeniden başlatılır (scheduler konteyneri API'yi yeniden başlatamadığı için bu iş scheduler'da değil).
 
 **Parolalar:** `argon2-cffi` `PasswordHasher` (argon2id). Parametreler sunucuda bir hash yaklaşık 200 ms sürecek şekilde ayarlanır. `check_needs_rehash` ile parametreler zamanla yükseltilir.
 
@@ -266,7 +266,7 @@ Her şey tek bir Oracle Ampere A1 makinesinde, Docker Compose ile çalışır. K
 | --- | --- | --- |
 | `caddy` | caddy:2 | Otomatik HTTPS (Let’s Encrypt), derlenmiş frontend’i servis eder, `/api` isteklerini API’ye yönlendirir, güvenlik başlıkları |
 | `api` | kendi imajımız | FastAPI, gunicorn + 2 uvicorn worker |
-| `scheduler` | aynı imaj, farklı komut | APScheduler (Europe/Istanbul): 09.00 yayın ve açılış istatistikleri, Pazar 22.00 haftalık üretim, gece 03.00 yedek, ayda bir JWT anahtar dönüşü. Tüm işler tekrar çalıştırılabilir (idempotent) |
+| `scheduler` | aynı imaj, farklı komut | APScheduler (Europe/Istanbul): 09.00 yayın ve açılış istatistikleri, Pazar 22.00 haftalık üretim, gece 03.00 yedek. Tüm işler tekrar çalıştırılabilir (idempotent) |
 | `db` | postgres:16 | Veri `pgdata` volume’ünde, port dışarı açılmaz |
 
 **Alan adı:** HTTPS için bir alan adı şart. Ücretsiz seçenek DuckDNS alt alan adı (`gununyalani.duckdns.org`). Kalıcı bir ürün için yıllık ucuz bir `.com` daha iyi görünür.

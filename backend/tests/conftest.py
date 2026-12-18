@@ -92,3 +92,44 @@ async def _clean_tables(request: pytest.FixtureRequest) -> AsyncIterator[None]:
     if names:
         async with get_engine().begin() as conn:
             await conn.execute(text(f"TRUNCATE {names} RESTART IDENTITY CASCADE"))
+
+
+@pytest.fixture
+async def make_client(app):  # type: ignore[no-untyped-def]
+    """Ayrı çerez kavanozlu yeni istemciler üretir (farklı cihazları taklit etmek için)."""
+    import contextlib
+
+    import httpx
+
+    async with contextlib.AsyncExitStack() as stack:
+
+        async def _make() -> httpx.AsyncClient:
+            transport = httpx.ASGITransport(app=app)
+            return await stack.enter_async_context(
+                httpx.AsyncClient(transport=transport, base_url="https://testserver")
+            )
+
+        yield _make
+
+
+@pytest.fixture(autouse=True)
+def _reset_security_state() -> Iterator[None]:
+    yield
+    from app.security.api_keys import cache
+
+    cache.clear()
+
+
+PASSWORD = "dogru-at-pil-zimba"
+
+
+async def register(client, username: str = "ayse", password: str = PASSWORD) -> dict:  # type: ignore[no-untyped-def,type-arg]
+    r = await client.post(
+        "/api/v1/auth/register", json={"username": username, "password": password}
+    )
+    assert r.status_code == 201, r.text
+    return r.json()  # type: ignore[no-any-return]
+
+
+def bearer(token: str) -> dict[str, str]:
+    return {"Authorization": f"Bearer {token}"}
