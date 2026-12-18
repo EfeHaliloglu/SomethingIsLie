@@ -133,3 +133,72 @@ async def register(client, username: str = "ayse", password: str = PASSWORD) -> 
 
 def bearer(token: str) -> dict[str, str]:
     return {"Authorization": f"Bearer {token}"}
+
+
+# --- Oyun fikstürleri -------------------------------------------------------
+
+LIE_TRUE_TEXT = "GERCEK-METIN-SIZMAMALI: Ahtapotun üç kalbi vardır."
+LIE_QUOTE = "ALINTI-SIZMAMALI octopuses have three hearts"
+
+
+async def make_set(  # type: ignore[no-untyped-def]
+    session,
+    publish_date,
+    *,
+    number: int | None = None,
+    lie_position: int = 3,
+    status: str = "approved",
+):
+    from app.models import Card, DailySet, Source
+
+    src = Source(
+        lang="en",
+        title=f"Test {publish_date}",
+        url=f"https://en.wikipedia.org/w/index.php?oldid={publish_date.toordinal()}",
+        oldid=publish_date.toordinal(),
+    )
+    session.add(src)
+    await session.flush()
+    dset = DailySet(
+        number=number or publish_date.toordinal() % 100000,
+        publish_date=publish_date,
+        status=status,
+        lie_position=lie_position,
+    )
+    for pos in range(1, 6):
+        is_lie = pos == lie_position
+        dset.cards.append(
+            Card(
+                position=pos,
+                text=f"Kart {pos} metni, yeterince uzun bir bilgi cümlesi.",
+                is_lie=is_lie,
+                true_text=LIE_TRUE_TEXT if is_lie else None,
+                source_id=src.id,
+                source_quote=LIE_QUOTE if is_lie else f"quote {pos}",
+                mutation_type="number" if is_lie else None,
+                why_plausible="MAKUL-SIZMAMALI" if is_lie else None,
+                category="doga",
+            )
+        )
+    session.add(dset)
+    await session.commit()
+    return dset
+
+
+@pytest.fixture
+def clock(app):  # type: ignore[no-untyped-def]
+    """Uygulamanın saatini sabitler: clock.set(datetime)."""
+    from datetime import UTC, datetime
+
+    from app.game.clock import get_now
+
+    class _Clock:
+        now = datetime(2026, 12, 18, 12, 0, tzinfo=UTC)  # İstanbul 15:00, oyun günü 18 Aralık
+
+        def set(self, value: datetime) -> None:
+            self.now = value
+
+    c = _Clock()
+    app.dependency_overrides[get_now] = lambda: c.now
+    yield c
+    app.dependency_overrides.pop(get_now, None)

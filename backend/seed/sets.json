@@ -1,0 +1,516 @@
+{
+  "version": 1,
+  "sets": [
+    {
+      "lie_position": 3,
+      "cards": [
+        {
+          "position": 1,
+          "category": "doga",
+          "text": "Ahtapotların üç kalbi vardır: biri kanı tüm vücuda pompalayan ana kalp, diğer ikisi kanı iki solungaçtan geçiren solungaç kalpleridir.",
+          "is_lie": false,
+          "source": {
+            "lang": "en",
+            "title": "Octopus",
+            "oldid": 1391532670,
+            "url": "https://en.wikipedia.org/w/index.php?title=Octopus&oldid=1391532670"
+          },
+          "source_quote": "They have three hearts; a systemic or main heart that circulates blood around the body and two branchial or gill hearts that pump it through the two gills."
+        },
+        {
+          "position": 2,
+          "category": "uzay",
+          "text": "Venüs kendi ekseni etrafındaki bir turunu 243 Dünya gününde tamamlar, Güneş çevresindeki turu ise 224,7 gün sürer. Yani orada bir gün bir yıldan uzundur.",
+          "is_lie": false,
+          "source": {
+            "lang": "en",
+            "title": "Venus",
+            "oldid": 1392270801,
+            "url": "https://en.wikipedia.org/w/index.php?title=Venus&oldid=1392270801"
+          },
+          "source_quote": "Therefore, Venusian sidereal day, 243 Earth days, lasts longer than a Venusian year, 224.7 Earth days."
+        },
+        {
+          "position": 3,
+          "category": "cografya",
+          "text": "Sibirya'daki Baykal Gölü, yüzey alanı bakımından dünyanın en büyük tatlı su gölüdür; Kuzey Amerika'daki Büyük Göller'in toplamından daha geniş bir alanı kaplar.",
+          "is_lie": true,
+          "source": {
+            "lang": "en",
+            "title": "Lake Baikal",
+            "oldid": 1390521561,
+            "url": "https://en.wikipedia.org/w/index.php?title=Lake+Baikal&oldid=1390521561"
+          },
+          "source_quote": "At 31,722 km2 (12,248 sq mi) […] is the world's seventh-largest lake by surface area […] However, because it is also the deepest lake, with a maximum depth of 1,642 metres (5,387 feet), Lake Baikal is the world's largest freshwater lake by volume […] more than all of the North American Great Lakes combined.",
+          "mutation_type": "superlative",
+          "true_text": "Baykal yüzey alanında dünyada yedinci sıradadır. Rekoru hacimdedir: dünyanın en derin ve hacimce en büyük tatlı su gölüdür, Büyük Göller'in toplamından fazla su taşır.",
+          "why_plausible": "Baykal'ın 'en büyük tatlı su gölü' olduğu doğru, ama hacim bakımından. Büyük Göller karşılaştırması da gerçekte su hacmi için geçerli; yalan yalnızca ölçütü değiştiriyor."
+        },
+        {
+          "position": 4,
+          "category": "icat",
+          "text": "Cırt cırtı 1941'de İsviçreli mühendis George de Mestral tasarladı. Fikir, giysisine ve köpeğinin tüylerine yapışan dulavratotu dikenlerini yakından incelerken doğdu.",
+          "is_lie": false,
+          "source": {
+            "lang": "en",
+            "title": "Velcro",
+            "oldid": 1388529722,
+            "url": "https://en.wikipedia.org/w/index.php?title=Velcro&oldid=1388529722"
+          },
+          "source_quote": "The original hook-and-loop fastener was conceived in 1941 by Swiss engineer George de Mestral, which he named velcro. […] He took a close look at the burs of burdock that kept sticking to his clothes and his dog's fur."
+        },
+        {
+          "position": 5,
+          "category": "dil",
+          "text": "'Turkuaz' kelimesi Eski Fransızcada 'Türk' anlamına gelen turquois'dan gelir; taş Avrupa'ya Osmanlı üzerinden ulaştığı için. Oysa taşın kaynağı İran'daki madenlerdi.",
+          "is_lie": false,
+          "source": {
+            "lang": "en",
+            "title": "Turquoise",
+            "oldid": 1387534930,
+            "url": "https://en.wikipedia.org/w/index.php?title=Turquoise&oldid=1387534930"
+          },
+          "source_quote": "The word turquoise dates to the 16th century and is derived from the Old French turquois meaning \"Turkish\" because the mineral was first brought to Europe through the Ottoman Empire from the mines in the historical Khorasan province of Iran (Persia)."
+        }
+      ]
+    },
+    {
+      "lie_position": 1,
+      "cards": [
+        {
+          "position": 1,
+          "category": "doga",
+          "text": "Flamingoların pembe rengi tüylerinde yaşayan bir bakteri türünden gelir. Bu yüzden yavrular grimsi doğar ve bakteri yerleştikçe tüyleri yavaş yavaş pembeleşir.",
+          "is_lie": true,
+          "source": {
+            "lang": "en",
+            "title": "Flamingo",
+            "oldid": 1389202960,
+            "url": "https://en.wikipedia.org/w/index.php?title=Flamingo&oldid=1389202960"
+          },
+          "source_quote": "The pink or reddish colour of flamingos comes from carotenoids in their diet of animal and plant plankton. […] Captive flamingos are a notable exception; even if adequately nourished, they may turn a pale pink if they are not fed carotene at levels comparable to the wild.",
+          "mutation_type": "cause",
+          "true_text": "Flamingoların pembe-kırmızı rengi, besledikleri hayvansal ve bitkisel planktondaki karotenoidlerden gelir. Esarette yeterli karoten almayan flamingolar soluk kalır.",
+          "why_plausible": "Yavruların gri doğup sonradan pembeleştiği doğru; bu gerçek ayrıntı, uydurma 'bakteri' açıklamasını inandırıcı kılıyor."
+        },
+        {
+          "position": 2,
+          "category": "uzay",
+          "text": "Satürn, Güneş Sistemi'nde yoğunluğu sudan düşük olan tek gezegendir: ortalama yoğunluğu sudan yaklaşık %30 daha azdır. Kütlesi ise Dünya'nın 95 katından fazladır.",
+          "is_lie": false,
+          "source": {
+            "lang": "en",
+            "title": "Saturn",
+            "oldid": 1391999557,
+            "url": "https://en.wikipedia.org/w/index.php?title=Saturn&oldid=1391999557"
+          },
+          "source_quote": "It has an eighth of the average density of Earth, but is over 95 times more massive. […] Saturn is the only planet of the Solar System that is less dense than water—about 30% less."
+        },
+        {
+          "position": 3,
+          "category": "tarih",
+          "text": "Dünya'nın çevresini hesapladığı bilinen ilk kişi Yunan bilgin Eratosthenes'tir. Hesabının sonunda Dünya'nın çevresini yaklaşık 250.000 stadion olarak bulmuştur.",
+          "is_lie": false,
+          "source": {
+            "lang": "en",
+            "title": "Eratosthenes",
+            "oldid": 1391431258,
+            "url": "https://en.wikipedia.org/w/index.php?title=Eratosthenes&oldid=1391431258"
+          },
+          "source_quote": "He is best remembered as the first known person to calculate the Earth's circumference. […] Eratosthenes multiplied this number by 50 and arrived at a total of roughly 250,000 stadia for the Earth's circumference."
+        },
+        {
+          "position": 4,
+          "category": "cografya",
+          "text": "Şili'deki Atacama Çölü, kutuplar dışındaki en kurak çöldür. Genel sıralamada ise Antarktika'daki McMurdo Kuru Vadileri'nin bazı noktalarının ardından ikinci gelir.",
+          "is_lie": false,
+          "source": {
+            "lang": "en",
+            "title": "Atacama Desert",
+            "oldid": 1392252768,
+            "url": "https://en.wikipedia.org/w/index.php?title=Atacama+Desert&oldid=1392252768"
+          },
+          "source_quote": "The Atacama Desert is the driest nonpolar desert in the world, and the second driest overall, behind some specific spots within the McMurdo Dry Valleys."
+        },
+        {
+          "position": 5,
+          "category": "icat",
+          "text": "Mikrodalganın ısıtma etkisi 1945'te tesadüfen keşfedildi: Raytheon'da çalışan Percy Spencer, üzerinde çalıştığı radarın cebindeki şekerlemeyi erittiğini fark etti.",
+          "is_lie": false,
+          "source": {
+            "lang": "en",
+            "title": "Microwave oven",
+            "oldid": 1391058871,
+            "url": "https://en.wikipedia.org/w/index.php?title=Microwave+oven&oldid=1391058871"
+          },
+          "source_quote": "In 1945, the heating effect of a high-power microwave beam was independently and accidentally discovered by Percy Spencer […] While employed at Raytheon, he noticed that microwaves from an active radar set he was working on started to melt a candy bar he had in his pocket."
+        }
+      ]
+    },
+    {
+      "lie_position": 4,
+      "cards": [
+        {
+          "position": 1,
+          "category": "doga",
+          "text": "Vombatlar küp biçiminde dışkı bırakır. Bölge işaretlerken bu şeklin dışkının yuvarlanmasını önlediği düşünülür; konu 2019'da Ig Nobel Fizik Ödülü'ne değer görüldü.",
+          "is_lie": false,
+          "source": {
+            "lang": "en",
+            "title": "Wombat",
+            "oldid": 1388163887,
+            "url": "https://en.wikipedia.org/w/index.php?title=Wombat&oldid=1388163887"
+          },
+          "source_quote": "Wombats leave distinctive cube-shaped faeces. […] it is believed that the cubic shape makes them more stackable and less likely to roll […] In 2019, the production of cube-shaped wombat feces was the subject of the Ig Nobel Prize for Physics"
+        },
+        {
+          "position": 2,
+          "category": "uzay",
+          "text": "Merkür, Güneş'e en yakın ve Güneş Sistemi'nin en küçük gezegenidir. Güneş çevresindeki bir turu, yani bir Merkür yılı, yalnızca 88 Dünya günü sürer.",
+          "is_lie": false,
+          "source": {
+            "lang": "en",
+            "title": "Mercury (planet)",
+            "oldid": 1391609864,
+            "url": "https://en.wikipedia.org/w/index.php?title=Mercury+%28planet%29&oldid=1391609864"
+          },
+          "source_quote": "Mercury is the first planet from the Sun and the smallest in the Solar System. […] Mercury's sidereal year (88.0 Earth days)"
+        },
+        {
+          "position": 3,
+          "category": "sanat",
+          "text": "Mona Lisa 21 Ağustos 1911'de Louvre'dan çalındı. Hırsız, tablonun cam kasasını yapmaya yardım etmiş bir müze çalışanı olan Vincenzo Peruggia'ydı.",
+          "is_lie": false,
+          "source": {
+            "lang": "en",
+            "title": "Mona Lisa",
+            "oldid": 1391794247,
+            "url": "https://en.wikipedia.org/w/index.php?title=Mona+Lisa&oldid=1391794247"
+          },
+          "source_quote": "On 21 August 1911, the painting was stolen from the Louvre. […] The real culprit was Louvre employee Vincenzo Peruggia, who had helped construct the painting's glass case."
+        },
+        {
+          "position": 4,
+          "category": "doga",
+          "text": "Çita dünyanın en hızlı kara hayvanıdır: güvenilir ölçümlere göre saatte 130 kilometreye kadar koşabilir ve 0'dan 97 km/s hıza üç saniyeden kısa sürede çıkar.",
+          "is_lie": true,
+          "source": {
+            "lang": "en",
+            "title": "Cheetah",
+            "oldid": 1391902714,
+            "url": "https://en.wikipedia.org/w/index.php?title=Cheetah&oldid=1391902714"
+          },
+          "source_quote": "The highest reliably reported running speed is 104 km/h (65 mph). […] A popular figure of 114 km/h (71 mph) has been discredited due to a faulty measurement method. […] But the cheetah has an exceptional acceleration, from 0 to 97 km/h (0 to 60 mph) in less than 3 seconds.",
+          "mutation_type": "number",
+          "true_text": "Çita dünyanın en hızlı kara hayvanıdır, ama güvenilir biçimde ölçülen en yüksek hızı saatte 104 km'dir. Sık duyulan 114 km/s rakamı hatalı bir ölçüme dayanır.",
+          "why_plausible": "Çitanın hızı için abartılı rakamlar yaygın olarak dolaşır; karttaki ivmelenme bilgisi gerçek olduğu için yanındaki sahte sayıya da güven taşır."
+        },
+        {
+          "position": 5,
+          "category": "dil",
+          "text": "İngilizcedeki 'coffee' kelimesi dile 1582'de Felemenkçe koffie üzerinden girdi. Felemenkçe onu Osmanlı Türkçesindeki 'kahve'den, kahve de Arapça qahwah'tan almıştı.",
+          "is_lie": false,
+          "source": {
+            "lang": "en",
+            "title": "Coffee",
+            "oldid": 1392147729,
+            "url": "https://en.wikipedia.org/w/index.php?title=Coffee&oldid=1392147729"
+          },
+          "source_quote": "The word coffee entered the English language in 1582 via the Dutch koffie, borrowed from the Ottoman Turkish kahve (قهوه), borrowed from the Arabic qahwah (قَهْوَة)."
+        }
+      ]
+    },
+    {
+      "lie_position": 2,
+      "cards": [
+        {
+          "position": 1,
+          "category": "bilim",
+          "text": "Helyumun ilk izi Dünya'da değil Güneş'te bulundu: 1868'deki bir güneş tutulmasında, güneş ışığının tayfında kimsenin tanımadığı sarı bir çizgi olarak görüldü.",
+          "is_lie": false,
+          "source": {
+            "lang": "en",
+            "title": "Helium",
+            "oldid": 1389311509,
+            "url": "https://en.wikipedia.org/w/index.php?title=Helium&oldid=1389311509"
+          },
+          "source_quote": "Helium was first detected as an unknown, yellow spectral line signature in sunlight during a solar eclipse in 1868"
+        },
+        {
+          "position": 2,
+          "category": "tarih",
+          "text": "Piri Reis'in 1513 tarihli dünya haritasının ancak yarısı günümüze ulaşabildi. Ceylan derisinden parşömene çizilmiş bu parça İstanbul'da, Topkapı Sarayı'nda saklanıyor.",
+          "is_lie": true,
+          "source": {
+            "lang": "en",
+            "title": "Piri Reis map",
+            "oldid": 1388818988,
+            "url": "https://en.wikipedia.org/w/index.php?title=Piri+Reis+map&oldid=1388818988"
+          },
+          "source_quote": "Approximately one third of the map survives, housed in the Topkapı Palace in Istanbul. […] the map is the remaining western third of a world map drawn on gazelle-skin parchment",
+          "mutation_type": "number",
+          "true_text": "Piri Reis'in 1513 tarihli haritasının yalnızca yaklaşık üçte biri, yani batı kısmı günümüze ulaştı. Ceylan derisi parşömene çizilmiş bu parça Topkapı Sarayı'ndadır.",
+          "why_plausible": "Tarih, malzeme ve saklandığı yer doğru; kayıp oranını hatırlayan pek az kişi var. Tek değişen 'üçte bir' yerine 'yarısı'."
+        },
+        {
+          "position": 3,
+          "category": "cografya",
+          "text": "Venezuela'daki Angel Şelalesi, 979 metreyle dünyanın kesintisiz en yüksek şelalesidir. Bu yüksekliğin 807 metresi, tek parça bir serbest düşüştür.",
+          "is_lie": false,
+          "source": {
+            "lang": "en",
+            "title": "Angel Falls",
+            "oldid": 1387378982,
+            "url": "https://en.wikipedia.org/w/index.php?title=Angel+Falls&oldid=1387378982"
+          },
+          "source_quote": "It is the world's tallest uninterrupted waterfall, with a height of 979 metres (3,212 ft), and a plunge of 807 m (2,648 ft)."
+        },
+        {
+          "position": 4,
+          "category": "doga",
+          "text": "Yarasalar, gerçek ve sürekli uçuş yapabilen tek memelilerdir. Uçan sincaplar gibi 'uçan' diye bilinen diğer memeliler aslında yalnızca süzülebilir.",
+          "is_lie": false,
+          "source": {
+            "lang": "en",
+            "title": "Bat",
+            "oldid": 1391568706,
+            "url": "https://en.wikipedia.org/w/index.php?title=Bat&oldid=1391568706"
+          },
+          "source_quote": "Bats are the only mammals capable of sustained flight, as opposed to the gliding of flying squirrels, colugos and sugar gliders."
+        },
+        {
+          "position": 5,
+          "category": "tarih",
+          "text": "Antikythera düzeneği, MÖ 2. yüzyılda yapılmış ve 1901'de bulunmuş elle çalışan bir Yunan gökyüzü modelidir. Bilinen en eski analog bilgisayar örneğidir.",
+          "is_lie": false,
+          "source": {
+            "lang": "en",
+            "title": "Antikythera mechanism",
+            "oldid": 1391705509,
+            "url": "https://en.wikipedia.org/w/index.php?title=Antikythera+mechanism&oldid=1391705509"
+          },
+          "source_quote": "is an ancient Greek hand-powered orrery (model of the Solar System) built in the 2nd century BC and discovered in 1901. […] It is the oldest known example of an analogue computer."
+        }
+      ]
+    },
+    {
+      "lie_position": 5,
+      "cards": [
+        {
+          "position": 1,
+          "category": "uzay",
+          "text": "Plüton 1930'da Clyde Tombaugh tarafından keşfedildi. 2006'da Uluslararası Astronomi Birliği gezegen tanımını değiştirince cüce gezegenler arasına alındı.",
+          "is_lie": false,
+          "source": {
+            "lang": "en",
+            "title": "Pluto",
+            "oldid": 1391273064,
+            "url": "https://en.wikipedia.org/w/index.php?title=Pluto&oldid=1391273064"
+          },
+          "source_quote": "Pluto was discovered in 1930 by Clyde W. Tombaugh […] In 2006, the International Astronomical Union (IAU) formally redefined the term planet to exclude dwarf planets such as Pluto."
+        },
+        {
+          "position": 2,
+          "category": "doga",
+          "text": "Kutup ayılarının kürkü beyaz görünür ama derileri siyahtır. Saydam koruyucu kılları, ışığı kürkle deri arasında dağıtarak vücut ısısını korumaya yardım eder.",
+          "is_lie": false,
+          "source": {
+            "lang": "en",
+            "title": "Polar bear",
+            "oldid": 1385828693,
+            "url": "https://en.wikipedia.org/w/index.php?title=Polar+bear&oldid=1385828693"
+          },
+          "source_quote": "The polar bear is white or yellowish-furred with black skin and a thick layer of fat. […] The transparent guard hairs forward scatter ultraviolet light between the underfur and the skin, leading to a cycle of absorption and re-emission, keeping them warm."
+        },
+        {
+          "position": 3,
+          "category": "cografya",
+          "text": "Nevşehir'deki Derinkuyu yeraltı şehri yaklaşık 85 metre derinliğe iner; hayvanları ve erzakıyla birlikte 20.000 kişiyi barındırabilecek büyüklüktedir.",
+          "is_lie": false,
+          "source": {
+            "lang": "en",
+            "title": "Derinkuyu underground city",
+            "oldid": 1391562335,
+            "url": "https://en.wikipedia.org/w/index.php?title=Derinkuyu+underground+city&oldid=1391562335"
+          },
+          "source_quote": "extending to a depth of approximately 85 metres (280 ft) […] It is large enough to have housed as many as 20,000 people together with their livestock and food stores."
+        },
+        {
+          "position": 4,
+          "category": "tarih",
+          "text": "Eyfel Kulesi tamamlandığında Washington Anıtı'nı geçip dünyanın en yüksek insan yapımı yapısı oldu; bu unvanı 1930'da Chrysler Binası bitene kadar 41 yıl korudu.",
+          "is_lie": false,
+          "source": {
+            "lang": "en",
+            "title": "Eiffel Tower",
+            "oldid": 1391636039,
+            "url": "https://en.wikipedia.org/w/index.php?title=Eiffel+Tower&oldid=1391636039"
+          },
+          "source_quote": "During its construction, the Eiffel Tower surpassed the Washington Monument to become by far the tallest human-made structure in the world, a title it held for 41 years until the Chrysler Building in New York City was finished in 1930."
+        },
+        {
+          "position": 5,
+          "category": "tarih",
+          "text": "Bilinen en eski bal kalıntıları Mısır'da, bir firavun mezarındaki kaplarda bulundu. Yaklaşık 5.000 yıllık bu bal, bozulmadan günümüze ulaşmıştı.",
+          "is_lie": true,
+          "source": {
+            "lang": "en",
+            "title": "Honey",
+            "oldid": 1388886009,
+            "url": "https://en.wikipedia.org/w/index.php?title=Honey&oldid=1388886009"
+          },
+          "source_quote": "The oldest known honey remains were found in Georgia during the construction of the Baku–Tbilisi–Ceyhan pipeline: archaeologists found honey remains on the inner surface of clay vessels unearthed in an ancient tomb, dating back between 4,700 and 5,500 years. […] (However, no edible honey has been found in Egyptian tombs; all such cases have been proven to be other substances or only chemical traces.)",
+          "mutation_type": "place",
+          "true_text": "Bilinen en eski bal kalıntıları Gürcistan'da, Bakü–Tiflis–Ceyhan boru hattı inşaatı sırasında bir mezardaki kil kaplarda bulundu ve 4.700–5.500 yıllıktır. Mısır mezarlarında bozulmamış bal bulunmadı.",
+          "why_plausible": "'Firavun mezarındaki bozulmamış bal' çok yaygın bir anlatıdır ve balın bozulmadığı da genel olarak doğrudur; yalan bu iki tanıdık parçayı birleştiriyor."
+        }
+      ]
+    },
+    {
+      "lie_position": 3,
+      "cards": [
+        {
+          "position": 1,
+          "category": "dil",
+          "text": "'Yoğurt' kelimesi Osmanlı Türkçesinden dünya dillerine geçti. Kökündeki 'yog' sözcüğü 'koyulaşmak' anlamıyla, yoğurmak fiiliyle ilişkilendirilir.",
+          "is_lie": false,
+          "source": {
+            "lang": "en",
+            "title": "Yogurt",
+            "oldid": 1391272335,
+            "url": "https://en.wikipedia.org/w/index.php?title=Yogurt&oldid=1391272335"
+          },
+          "source_quote": "The word, yogurt (also yoghurt with variations), is derived from Ottoman Turkish for yugurt or yoğurt, having its root yog meaning \"to condense\" as related to yogur (to \"knead\")."
+        },
+        {
+          "position": 2,
+          "category": "doga",
+          "text": "Baykuşlar gözlerini yuvalarında oynatamaz; bunun yerine başlarını yaklaşık 270 derece çevirirler. Boyunlarında 14 omur vardır, insanlarda ise yalnızca 7.",
+          "is_lie": false,
+          "source": {
+            "lang": "en",
+            "title": "Owl",
+            "oldid": 1392094336,
+            "url": "https://en.wikipedia.org/w/index.php?title=Owl&oldid=1392094336"
+          },
+          "source_quote": "they must rotate their entire heads to change the focus of their view because, like most birds, their eyes are fixed in their sockets. […] Owls can rotate their heads and necks as much as 270°. […] Owls have 14 neck vertebrae—humans have only seven"
+        },
+        {
+          "position": 3,
+          "category": "tarih",
+          "text": "Şanlıurfa'daki Göbekli Tepe'nin en eski yapıları yaklaşık MÖ 5500'de inşa edildi. T biçimli dikili taşları, dünyanın bilinen en eski megalitleri arasında sayılır.",
+          "is_lie": true,
+          "source": {
+            "lang": "en",
+            "title": "Göbekli Tepe",
+            "oldid": 1391549979,
+            "url": "https://en.wikipedia.org/w/index.php?title=G%C3%B6bekli+Tepe&oldid=1391549979"
+          },
+          "source_quote": "Radiocarbon dating shows that the earliest exposed structures at Göbekli Tepe were built between 9500 and 9000 BCE […] The pillars are the oldest known megaliths in the world.",
+          "mutation_type": "date",
+          "true_text": "Göbekli Tepe'nin en eski yapıları MÖ 9500 ile 9000 arasına tarihlenir, yani yaklaşık 11.500 yıllıktır. Dikili taşları dünyanın bilinen en eski megalitleridir.",
+          "why_plausible": "MÖ 5500 de son derece eski bir tarih ve piramitlerden önceye denk geliyor; 'en eski megalit' bilgisi gerçek olduğu için tarih de doğru gibi duruyor."
+        },
+        {
+          "position": 4,
+          "category": "bilim",
+          "text": "Çileğin dışındaki 'tohum' sandığımız noktacıklar aslında akendir: her biri, içinde tek bir tohum taşıyan ayrı bir botanik meyvedir.",
+          "is_lie": false,
+          "source": {
+            "lang": "en",
+            "title": "Strawberry",
+            "oldid": 1390003095,
+            "url": "https://en.wikipedia.org/w/index.php?title=Strawberry&oldid=1390003095"
+          },
+          "source_quote": "Each apparent seed on the outside of the strawberry is actually an achene, a botanical fruit with a seed inside it."
+        },
+        {
+          "position": 5,
+          "category": "cografya",
+          "text": "Pamukkale'nin beyaz terasları, sıcak su kaynaklarından çıkan mineralli suyun bıraktığı kalsiyum karbonatın zamanla traverten taşına dönüşmesiyle oluştu.",
+          "is_lie": false,
+          "source": {
+            "lang": "en",
+            "title": "Pamukkale",
+            "oldid": 1365738737,
+            "url": "https://en.wikipedia.org/w/index.php?title=Pamukkale&oldid=1365738737"
+          },
+          "source_quote": "Pamukkale's terraces are made of travertine, a sedimentary rock deposited by mineral water from the hot springs. […] Calcium carbonate is deposited by the water as a soft gel which eventually crystallizes into travertine."
+        }
+      ]
+    },
+    {
+      "lie_position": 2,
+      "cards": [
+        {
+          "position": 1,
+          "category": "doga",
+          "text": "Ördek gagalı platipus yumurtlayan bir memelidir. Zehirli birkaç memeliden biridir: erkeklerin arka ayaklarındaki mahmuzlar çok acı veren bir zehir taşır.",
+          "is_lie": false,
+          "source": {
+            "lang": "en",
+            "title": "Platypus",
+            "oldid": 1385840908,
+            "url": "https://en.wikipedia.org/w/index.php?title=Platypus&oldid=1385840908"
+          },
+          "source_quote": "is a semiaquatic, egg-laying mammal endemic to eastern Australia, including Tasmania. […] It is one of the few species of venomous mammals, as the male platypus has a spur on each hind foot that delivers an extremely painful venom."
+        },
+        {
+          "position": 2,
+          "category": "uzay",
+          "text": "Halley Kuyruklu Yıldızı, Dünya'dan çıplak gözle düzenli olarak görülebilen bilinen tek kısa dönemli kuyruklu yıldızdır ve yaklaşık 56 yılda bir geri döner.",
+          "is_lie": true,
+          "source": {
+            "lang": "en",
+            "title": "Halley's Comet",
+            "oldid": 1392198218,
+            "url": "https://en.wikipedia.org/w/index.php?title=Halley%27s+Comet&oldid=1392198218"
+          },
+          "source_quote": "Halley's Comet is the only known short-period comet that is consistently visible to the naked eye from Earth, appearing roughly every 74–79 years.",
+          "mutation_type": "number",
+          "true_text": "Halley Kuyruklu Yıldızı çıplak gözle düzenli görülebilen bilinen tek kısa dönemli kuyruklu yıldızdır ve yaklaşık 74–79 yılda bir geri döner.",
+          "why_plausible": "Kartın ilk yarısı tamamen doğru; döngü süresi ise çoğu insanın kesin hatırlamadığı bir sayı. Bir insan ömründe bir kez görülmesi 76 yıl ile de 56 yıl ile de uyumlu görünüyor."
+        },
+        {
+          "position": 3,
+          "category": "bilim",
+          "text": "Vanilya bir orkideden elde edilir: Vanilla cinsi orkidelerin tohum kapsüllerinden. Yetiştirilen başlıca türlerin hepsi kökeni Mezoamerika'ya dayanan bir türden gelir.",
+          "is_lie": false,
+          "source": {
+            "lang": "en",
+            "title": "Vanilla",
+            "oldid": 1390659087,
+            "url": "https://en.wikipedia.org/w/index.php?title=Vanilla&oldid=1390659087"
+          },
+          "source_quote": "Vanilla is a spice derived from orchids of the genus Vanilla, primarily obtained from the seed pods […] Three major species of vanilla currently are grown globally, all derived from a species originally found in Mesoamerica"
+        },
+        {
+          "position": 4,
+          "category": "cografya",
+          "text": "Van Gölü Türkiye'nin en büyük gölüdür. Tuzlu bir soda gölüdür ve suyunu çevresindeki dağlardan inen çok sayıda küçük dereden alır.",
+          "is_lie": false,
+          "source": {
+            "lang": "en",
+            "title": "Lake Van",
+            "oldid": 1380993106,
+            "url": "https://en.wikipedia.org/w/index.php?title=Lake+Van&oldid=1380993106"
+          },
+          "source_quote": "is the largest lake in Turkey. […] It is a saline soda lake, receiving water from many small streams that descend from the surrounding mountains."
+        },
+        {
+          "position": 5,
+          "category": "bilim",
+          "text": "Safran, Crocus sativus çiğdeminin kırmızı tepeciklerinden elde edilir. Bir kilogram safran için yaklaşık 440.000 tepeciğin tek tek elle toplanması gerekir.",
+          "is_lie": false,
+          "source": {
+            "lang": "en",
+            "title": "Saffron",
+            "oldid": 1392231480,
+            "url": "https://en.wikipedia.org/w/index.php?title=Saffron&oldid=1392231480"
+          },
+          "source_quote": "The vivid crimson stigma and styles (in industry jargon: 'threads') are collected and dried […] which require some 440,000 hand-picked saffron stigmas per kilogram"
+        }
+      ]
+    }
+  ]
+}

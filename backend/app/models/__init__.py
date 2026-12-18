@@ -2,5 +2,34 @@
 
 from app.models.auth import ApiKey, Guest, RefreshToken, Role, User
 from app.models.base import Base
+from app.models.game import (
+    PLAYABLE_STATUSES,
+    Card,
+    CardReport,
+    DailySet,
+    MutationType,
+    SetStats,
+    SetStatus,
+    Source,
+    Submission,
+    UserStats,
+)
 
-__all__ = ["ApiKey", "Base", "Guest", "RefreshToken", "Role", "User"]
+__all__ = [
+    "PLAYABLE_STATUSES",
+    "ApiKey",
+    "Base",
+    "Card",
+    "CardReport",
+    "DailySet",
+    "Guest",
+    "MutationType",
+    "RefreshToken",
+    "Role",
+    "SetStats",
+    "SetStatus",
+    "Source",
+    "Submission",
+    "User",
+    "UserStats",
+]
