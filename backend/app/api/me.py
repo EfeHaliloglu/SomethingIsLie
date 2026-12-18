@@ -9,6 +9,7 @@ from sqlalchemy import select
 
 from app.db import SessionDep
 from app.game.calendar import game_date
+from app.game.calibration import calibration_error, calibration_grade
 from app.game.clock import NowDep
 from app.game.stats import compute_streak
 from app.models import ApiKey, DailySet, Role, Submission, UserStats
@@ -69,6 +70,8 @@ async def get_me_stats(user: CurrentUserDep, session: SessionDep, now: NowDep) -
         mutations=stats.mutations,
         current_streak=current_streak,
         best_streak=best_streak,
+        calibration_error=calibration_error(stats.calibration),
+        calibration_grade=calibration_grade(stats.calibration, stats.games_scored),
         history=history,
     )
 

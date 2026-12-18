@@ -1,4 +1,4 @@
-import { apiFetch, ApiError, refresh } from './client.ts';
+import { apiFetch, ApiError, hasAccessToken, refresh } from './client.ts';
 import type {
 	ArchiveSetList,
 	CardReportOut,
@@ -23,6 +23,7 @@ export async function createGuest(): Promise<GuestResponse> {
  * or an HttpOnly guest identity cookie.
  */
 export async function ensureIdentity(): Promise<void> {
+	if (hasAccessToken()) return;
 	const session = await refresh();
 	if (session) return;
 	await createGuest();

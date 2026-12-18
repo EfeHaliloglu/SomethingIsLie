@@ -20,6 +20,11 @@
 	--clip-metal: #726d63;
 	--clip-highlight: #a7a093;
 	--focus-ring: #2d4b8e;
+	--manila: #e6d7b2;
+	--manila-tab: #dcc899;
+	--manila-edge: #bba472;
+	--manila-ink: #2c2416;
+	--manila-shadow: rgba(65, 50, 20, 0.14);
 
 	--font-display: 'Fraunces Variable', 'Fraunces', Georgia, serif;
 	--font-body: 'Newsreader Variable', 'Newsreader', Georgia, serif;
@@ -61,6 +66,11 @@
 		--clip-metal: #9c9586;
 		--clip-highlight: #ccc4b2;
 		--focus-ring: #e0b05c;
+		--manila: #282317;
+		--manila-tab: #322b1d;
+		--manila-edge: #6b5b3c;
+		--manila-ink: #ebe1c8;
+		--manila-shadow: rgba(0, 0, 0, 0.48);
 		--grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180' viewBox='0 0 180 180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.82' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23n)' opacity='0.06'/%3E%3C/svg%3E");
 	}
 }
@@ -88,6 +98,11 @@
 	--clip-metal: #9c9586;
 	--clip-highlight: #ccc4b2;
 	--focus-ring: #e0b05c;
+	--manila: #282317;
+	--manila-tab: #322b1d;
+	--manila-edge: #6b5b3c;
+	--manila-ink: #ebe1c8;
+	--manila-shadow: rgba(0, 0, 0, 0.48);
 	--grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180' viewBox='0 0 180 180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.82' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23n)' opacity='0.06'/%3E%3C/svg%3E");
 }
 

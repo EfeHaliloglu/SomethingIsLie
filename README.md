@@ -26,8 +26,9 @@ uv run ruff check . && uv run mypy app && uv run pytest
 cd ../frontend && pnpm check
 ```
 
-Uçtan uca arayüz testleri (Playwright) çalışan bir API ister; API başka bir porttaysa
-`VITE_API_PROXY` ile gösterin:
+Uçtan uca arayüz testleri (Playwright) çalışan bir API ister. Testler kayıt/giriş yaptığı için
+API'yi hız sınırı kapalı başlatın (`RATE_LIMIT_ENABLED=false uv run uvicorn app.main:app`);
+API başka bir porttaysa `VITE_API_PROXY` ile gösterin:
 
 ```bash
 cd frontend && pnpm exec playwright install chromium   # ilk sefer

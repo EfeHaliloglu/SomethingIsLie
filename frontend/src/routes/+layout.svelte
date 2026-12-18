@@ -1,8 +1,11 @@
 <script lang="ts">
 	import '#lib/styles/fonts.css';
 	import '#lib/styles/tokens.css';
+	import { hasAccessToken, refresh } from '#lib/api/client.ts';
 	import favicon from '#lib/assets/favicon.svg';
+	import Footer from '#lib/components/Footer.svelte';
 	import { t } from '#lib/i18n/index.ts';
+	import { initPolygraphPref } from '#lib/polygraph.svelte.ts';
 	import { initTheme } from '#lib/theme.svelte.ts';
 	import { onMount } from 'svelte';
 	import type { LayoutProps } from './$types';
@@ -10,6 +13,10 @@
 	let { children }: LayoutProps = $props();
 
 	onMount(() => {
+		initPolygraphPref();
+		if (!hasAccessToken()) {
+			void refresh();
+		}
 		return initTheme();
 	});
 </script>
@@ -19,4 +26,23 @@
 	<link rel="icon" href={favicon} />
 </svelte:head>
 
-{@render children()}
+<div class="app-root">
+	<div class="app-content">
+		{@render children()}
+	</div>
+	<Footer />
+</div>
+
+<style>
+	.app-root {
+		min-height: 100dvh;
+		display: flex;
+		flex-direction: column;
+	}
+
+	.app-content {
+		flex: 1;
+		display: flex;
+		flex-direction: column;
+	}
+</style>

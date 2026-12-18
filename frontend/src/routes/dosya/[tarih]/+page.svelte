@@ -1,12 +1,17 @@
 <script lang="ts">
 	import { goto } from '$app/navigation';
+	import { currentUser, fetchMeStats } from '#lib/api/auth.svelte.ts';
 	import { ApiError } from '#lib/api/client.ts';
 	import { ensureIdentity, getSetByDate, getToday } from '#lib/api/game.ts';
-	import type { RevealedSet, TodaySet } from '#lib/api/types.ts';
+	import type { Card, RevealedSet, TodaySet } from '#lib/api/types.ts';
 	import RevealCard from '#lib/components/RevealCard.svelte';
+	import ShareButton from '#lib/components/ShareButton.svelte';
 	import TopBar from '#lib/components/TopBar.svelte';
+	import WitnessCard from '#lib/components/WitnessCard.svelte';
+	import { brierScore, isFooled } from '#lib/game/scoring.ts';
 	import { formatTrDate, t, trPercentAccusative } from '#lib/i18n/index.ts';
 	import FooledGauge from '#lib/instruments/FooledGauge.svelte';
+	import InkWell from '#lib/instruments/InkWell.svelte';
 	import gsap from 'gsap';
 	import { onDestroy, onMount, tick } from 'svelte';
 	import type { PageProps } from './$types';
@@ -20,6 +25,30 @@
 	let revealedSet = $state<RevealedSet | null>(null);
 	let unrevealedSet = $state<TodaySet | null>(null);
 	let countdownLabel = $state('');
+	let userCalibrationGrade = $state<string | null>(null);
+
+	// Client-only archive practice mode (zero server writes)
+	interface PracticeResult {
+		confidences: number[];
+		score: number;
+		fooled: boolean;
+	}
+	let practiceMode = $state(false);
+	let practiceConfidences = $state<number[]>([0, 0, 0, 0, 0]);
+	let practiceResult = $state<PracticeResult | null>(null);
+	let practiceActiveCard = $state<number | null>(null);
+	const practiceRemaining = $derived(
+		100 - practiceConfidences.reduce((sum, n) => sum + n, 0)
+	);
+	const practiceCards = $derived<Card[]>(
+		revealedSet
+			? revealedSet.cards.map((c) => ({
+					position: c.position,
+					text: c.text,
+					category: c.category
+				}))
+			: []
+	);
 
 	// Animation timeline state
 	let tearProgress = $state(1);
@@ -50,34 +79,111 @@
 
 	const playerSummary = $derived.by(() => {
 		const set = revealedSet;
-		if (!set || !set.submission) return null;
-		const sub = set.submission;
-		const lieIdx = set.lie_position - 1;
-		const lieConf = sub.confidences[lieIdx] ?? 0;
-		const maxConf = Math.max(...sub.confidences);
-		// Rule: fooled if confidence on lie < max confidence; tie = not fooled
-		const fooled = lieConf < maxConf;
-		const scoreRounded = sub.score !== null ? Math.round(sub.score) : null;
+		if (!set) return null;
 
-		let polygraphPeak: { position: number; hit: boolean } | null = null;
-		if (sub.dwell_ms && sub.dwell_ms.length === 5) {
-			const maxDwell = Math.max(...sub.dwell_ms);
-			if (maxDwell > 0) {
-				const peakPosition = sub.dwell_ms.indexOf(maxDwell) + 1;
-				polygraphPeak = {
-					position: peakPosition,
-					hit: peakPosition === set.lie_position
-				};
+		if (set.submission) {
+			const sub = set.submission;
+			const lieIdx = set.lie_position - 1;
+			const lieConf = sub.confidences[lieIdx] ?? 0;
+			const maxConf = Math.max(...sub.confidences);
+			// Rule: fooled if confidence on lie < max confidence; tie = not fooled
+			const fooled = lieConf < maxConf;
+			const scoreRounded = sub.score !== null ? Math.round(sub.score) : null;
+
+			let polygraphPeak: { position: number; hit: boolean } | null = null;
+			if (sub.dwell_ms && sub.dwell_ms.length === 5) {
+				const maxDwell = Math.max(...sub.dwell_ms);
+				if (maxDwell > 0) {
+					const peakPosition = sub.dwell_ms.indexOf(maxDwell) + 1;
+					polygraphPeak = {
+						position: peakPosition,
+						hit: peakPosition === set.lie_position
+					};
+				}
 			}
+
+			return {
+				scoreRounded,
+				fooled,
+				confidences: sub.confidences,
+				polygraphPeak,
+				isPractice: false
+			};
 		}
 
-		return {
-			scoreRounded,
-			fooled,
-			confidences: sub.confidences,
-			polygraphPeak
-		};
+		if (practiceResult) {
+			return {
+				scoreRounded: Math.round(practiceResult.score),
+				fooled: practiceResult.fooled,
+				confidences: practiceResult.confidences,
+				polygraphPeak: null,
+				isPractice: true
+			};
+		}
+
+		return null;
 	});
+
+	function startPractice(): void {
+		if (!revealedSet || revealedSet.submission) return;
+		killTimeline();
+		practiceConfidences = [0, 0, 0, 0, 0];
+		practiceActiveCard = null;
+		practiceMode = true;
+		if (typeof window !== 'undefined') {
+			window.scrollTo({ top: 0, behavior: 'auto' });
+		}
+	}
+
+	function cancelPractice(): void {
+		practiceMode = false;
+		practiceActiveCard = null;
+	}
+
+	function adjustPracticeCard(index: number, delta: number): void {
+		if (!practiceMode || index < 0 || index >= 5) return;
+		const current = practiceConfidences[index];
+		let nextVal: number;
+		if (delta > 0) {
+			nextVal = current + Math.min(delta, practiceRemaining);
+		} else {
+			nextVal = current - Math.min(-delta, current);
+		}
+		if (nextVal === current) return;
+		const updated = practiceConfidences.slice();
+		updated[index] = nextVal;
+		practiceConfidences = updated;
+	}
+
+	function clearPracticeCard(index: number): void {
+		if (!practiceMode || index < 0 || index >= 5) return;
+		if (practiceConfidences[index] === 0) return;
+		const updated = practiceConfidences.slice();
+		updated[index] = 0;
+		practiceConfidences = updated;
+	}
+
+	function fillPracticeRemaining(index: number): void {
+		if (!practiceMode || index < 0 || index >= 5 || practiceRemaining <= 0) return;
+		const updated = practiceConfidences.slice();
+		updated[index] = updated[index] + practiceRemaining;
+		practiceConfidences = updated;
+	}
+
+	async function sealPractice(): Promise<void> {
+		if (!practiceMode || !revealedSet || practiceRemaining !== 0) return;
+		const snapshot = practiceConfidences.slice();
+		const score = brierScore(snapshot, revealedSet.lie_position);
+		const fooled = isFooled(snapshot, revealedSet.lie_position);
+		practiceResult = { confidences: snapshot, score, fooled };
+		practiceMode = false;
+		practiceActiveCard = null;
+		await tick();
+		if (typeof window !== 'undefined') {
+			window.scrollTo({ top: 0, behavior: 'auto' });
+		}
+		await startRevealSequence(revealedSet);
+	}
 
 	function buildLiveAnnouncement(set: RevealedSet): string {
 		const stats = set.stats;
@@ -273,6 +379,10 @@
 		errorMessage = null;
 		revealedSet = null;
 		unrevealedSet = null;
+		practiceMode = false;
+		practiceResult = null;
+		practiceConfidences = [0, 0, 0, 0, 0];
+		userCalibrationGrade = null;
 		liveAnnouncement = '';
 
 		if (!ISO_DATE_RE.test(tarih)) {
@@ -308,6 +418,15 @@
 
 			revealedSet = detail;
 			loadState = 'revealed';
+			if (detail.submission && currentUser.value) {
+				void fetchMeStats()
+					.then((s) => {
+						userCalibrationGrade = s.calibration_grade;
+					})
+					.catch(() => {
+						userCalibrationGrade = null;
+					});
+			}
 			await startRevealSequence(detail);
 		} catch (err) {
 			if (err instanceof ApiError && err.status === 404) {
@@ -399,6 +518,57 @@
 					<a class="action-link" href="/">{t('nav.todayFile')}</a>
 				</div>
 			</section>
+		{:else if loadState === 'revealed' && revealedSet && practiceMode}
+			<div class="dossier-topbar">
+				<div class="dossier-heading-group">
+					<span class="dossier-kicker">{t('reveal.tryUnscoredTag')}</span>
+					<h1 class="dossier-title">
+						{t('topbar.fileLabel', {
+							number: revealedSet.number,
+							date: formatTrDate(revealedSet.date)
+						})}
+					</h1>
+				</div>
+
+				<div class="dossier-controls">
+					<button type="button" class="skip-btn" onclick={cancelPractice}>
+						{t('reveal.tryCancel')}
+					</button>
+				</div>
+			</div>
+
+			<p class="practice-banner">{t('reveal.tryBanner')}</p>
+
+			<ol class="cards-stack">
+				{#each practiceCards as card, idx (card.position)}
+					<li class="card-slot">
+						<WitnessCard
+							{card}
+							confidence={practiceConfidences[idx] ?? 0}
+							remaining={practiceRemaining}
+							sealed={false}
+							active={practiceActiveCard === idx}
+							dwellMs={null}
+							trace={[]}
+							onDelta={(delta) => adjustPracticeCard(idx, delta)}
+							onClear={() => clearPracticeCard(idx)}
+							onFillRemaining={() => fillPracticeRemaining(idx)}
+							onHoverChange={(hovered) => {
+								if (hovered) practiceActiveCard = idx;
+								else if (practiceActiveCard === idx) practiceActiveCard = null;
+							}}
+							onFocusChange={(focused) => {
+								if (focused) practiceActiveCard = idx;
+								else if (practiceActiveCard === idx) practiceActiveCard = null;
+							}}
+							onPouringChange={(pouring) => {
+								if (pouring) practiceActiveCard = idx;
+								else if (practiceActiveCard === idx) practiceActiveCard = null;
+							}}
+						/>
+					</li>
+				{/each}
+			</ol>
 		{:else if loadState === 'revealed' && revealedSet}
 			<div class="sr-only" role="status" aria-live="polite" aria-atomic="true">
 				{liveAnnouncement}
@@ -408,6 +578,15 @@
 				<aside class="correction-strip" aria-label={t('reveal.correctionTitle')}>
 					<span class="correction-badge">{t('reveal.correctionTitle')}</span>
 					<p class="correction-text">{revealedSet.correction_note}</p>
+				</aside>
+			{/if}
+
+			{#if practiceResult}
+				<aside class="practice-result-strip" role="status">
+					<span class="practice-unscored-tag">{t('reveal.tryUnscoredTag')}</span>
+					<span class="practice-result-score">
+						{Math.round(practiceResult.score)} / 100
+					</span>
 				</aside>
 			{/if}
 
@@ -423,6 +602,11 @@
 				</div>
 
 				<div class="dossier-controls">
+					{#if !revealedSet.submission}
+						<button type="button" class="try-btn" onclick={startPractice}>
+							{practiceResult ? t('reveal.tryAgain') : t('reveal.tryBeforeReveal')}
+						</button>
+					{/if}
 					{#if !animationDone}
 						<button type="button" class="skip-btn" onclick={skipAnimation}>
 							{t('reveal.skipAnimation')}
@@ -468,6 +652,10 @@
 					</h2>
 
 					{#if playerSummary}
+						{#if playerSummary.isPractice}
+							<p class="unscored-pill">{t('reveal.tryUnscoredTag')}</p>
+						{/if}
+
 						<div class="score-hero">
 							<div class="score-number-group">
 								<span class="score-label">{t('reveal.scoreLabel')}</span>
@@ -551,13 +739,38 @@
 										})}
 							</p>
 						{/if}
+
+						{#if revealedSet.submission}
+							<div class="reveal-share-row">
+								<ShareButton
+									setNumber={revealedSet.number}
+									setDate={revealedSet.date}
+									submissionId={revealedSet.submission.id}
+									revealed={true}
+									score={revealedSet.submission.score}
+									calibrationGrade={userCalibrationGrade}
+								/>
+							</div>
+						{/if}
 					{:else}
 						<p class="not-played-text">{t('reveal.notPlayed')}</p>
+						<button type="button" class="try-btn not-played-try" onclick={startPractice}>
+							{t('reveal.tryBeforeReveal')}
+						</button>
 					{/if}
 				</section>
 			</section>
 		{/if}
 	</main>
+
+	{#if loadState === 'revealed' && revealedSet && practiceMode}
+		<InkWell
+			remaining={practiceRemaining}
+			sealed={false}
+			sealing={false}
+			onSeal={() => void sealPractice()}
+		/>
+	{/if}
 </div>
 
 <style>
@@ -936,6 +1149,86 @@
 		font-family: var(--font-body);
 		font-size: 1rem;
 		color: var(--ink-muted);
+	}
+
+	.try-btn {
+		padding: 6px 13px;
+		border: 1.5px solid var(--blue);
+		border-radius: var(--radius);
+		background: color-mix(in srgb, var(--blue) 10%, var(--paper-elevated));
+		font-family: var(--font-mono);
+		font-size: 0.74rem;
+		font-weight: 600;
+		color: var(--blue);
+		cursor: pointer;
+	}
+
+	.try-btn:hover {
+		background: var(--blue);
+		color: var(--on-blue);
+	}
+
+	.not-played-try {
+		margin-top: var(--space-3);
+	}
+
+	.practice-banner {
+		margin: 0 0 var(--space-5);
+		padding: var(--space-3) var(--space-4);
+		background: color-mix(in srgb, var(--manila) 45%, var(--paper-elevated));
+		border: 1px solid var(--manila-edge);
+		border-left: 4px solid var(--blue);
+		border-radius: var(--radius);
+		font-family: var(--font-mono);
+		font-size: 0.78rem;
+		color: var(--ink);
+	}
+
+	.practice-result-strip {
+		margin-bottom: var(--space-4);
+		padding: var(--space-2) var(--space-4);
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		flex-wrap: wrap;
+		gap: var(--space-2);
+		background: color-mix(in srgb, var(--blue) 10%, var(--paper-elevated));
+		border: 1px solid var(--blue);
+		border-left: 4px solid var(--blue);
+		border-radius: var(--radius);
+		font-family: var(--font-mono);
+	}
+
+	.practice-unscored-tag {
+		font-size: 0.76rem;
+		font-weight: 700;
+		color: var(--blue);
+	}
+
+	.practice-result-score {
+		font-size: 0.84rem;
+		font-weight: 700;
+		font-variant-numeric: tabular-nums;
+		color: var(--ink);
+	}
+
+	.unscored-pill {
+		margin: 0 0 var(--space-3);
+		padding: 5px 9px;
+		display: inline-block;
+		border: 1px dashed var(--blue);
+		border-radius: var(--radius);
+		background: color-mix(in srgb, var(--blue) 8%, transparent);
+		font-family: var(--font-mono);
+		font-size: 0.7rem;
+		font-weight: 600;
+		color: var(--blue);
+	}
+
+	.reveal-share-row {
+		margin-top: var(--space-4);
+		padding-top: var(--space-3);
+		border-top: 1px dashed var(--border-hairline);
 	}
 
 	.status-sheet {
