@@ -15,7 +15,7 @@ Ana belge: [`docs/ROADMAP.md`](docs/ROADMAP.md). Bu dosya onun uygulama planı: 
 | Faz | İçerik | Kapı (kabul kriteri) | Durum |
 | --- | --- | --- | --- |
 | F0 | Temel iskelet | `uv run pytest` ve `pnpm check` yeşil, CI dosyası hazır, `docker compose up` ile api+db ayağa kalkıyor | ✅ |
-| F1 | Kimlik ve güvenlik | Kayıt/giriş/refresh/rotation/reuse/logout/api-key testleri gerçek Postgres'te yeşil | ⬜ |
+| F1 | Kimlik ve güvenlik | Kayıt/giriş/refresh/rotation/reuse/logout/api-key testleri gerçek Postgres'te yeşil | ✅ |
 | F2 | Oyun çekirdeği | Seed ile bugünün seti oynanabiliyor, açılış işi puanı hesaplıyor, sızıntı testi yeşil | ⬜ |
 | F3 | İçerik motoru | Kayıtlı LLM yanıtlarıyla hat uçtan uca bir set üretiyor, alıntı filtresi testli, admin onaylayabiliyor | ⬜ |
 | F4 | Yalan Makinesi arayüzü | Bugün + Açılış ekranları gerçek API'ye bağlı, klavyeyle oynanabiliyor, reduced-motion çalışıyor | ⬜ |
@@ -33,12 +33,12 @@ Ana belge: [`docs/ROADMAP.md`](docs/ROADMAP.md). Bu dosya onun uygulama planı: 
 
 ## F1 · Kimlik ve güvenlik
 
-- [ ] Testler önce: `test_auth.py`, `test_refresh_rotation.py`, `test_api_keys.py`, `test_guests.py` — Claude
-- [ ] Modeller + ilk Alembic migration (`users`, `guests`, `refresh_tokens`, `api_keys`) — Claude
-- [ ] `security/passwords.py`, `jwt.py` (kid), `tokens.py` (refresh rotation), `api_keys.py`, `deps.py` — Claude (güvenlik kritik)
-- [ ] `api/auth.py`, `api/guests.py`, `api/me.py` (api-keys, PATCH/DELETE me) uçları — Neon, Claude inceler
-- [ ] `cli.py`: `create-admin-key`, `rotate-jwt-key` — Neon
-- [ ] slowapi hız sınırları — Claude
+- [x] Testler önce: `test_auth.py`, `test_refresh_rotation.py`, `test_api_keys.py`, `test_guests.py` — Claude
+- [x] Modeller + ilk Alembic migration (`users`, `guests`, `refresh_tokens`, `api_keys`) — Claude
+- [x] `security/passwords.py`, `jwt.py` (kid), `tokens.py` (refresh rotation), `api_keys.py`, `deps.py` — Claude (güvenlik kritik)
+- [x] `api/auth.py`, `api/guests.py`, `api/me.py` (api-keys, PATCH/DELETE me) uçları — Neon, Claude inceler
+- [x] `cli.py`: `create-admin-key`, `rotate-jwt-key` — Neon
+- [x] slowapi hız sınırları — Claude
 
 ## F2 · Oyun çekirdeği
 
@@ -90,5 +90,9 @@ Ana belge: [`docs/ROADMAP.md`](docs/ROADMAP.md). Bu dosya onun uygulama planı: 
 - [ ] Masa, Telegram botu, ses efektleri, İngilizce
 
 ## Karar günlüğü
+
+- 2026-12-19: JWT anahtar dönüşü scheduler'dan çıkarıldı, sunucu cron'una taşındı (`rotate-jwt-key` .env'yi yazar, ardından `docker compose restart api`); scheduler konteyneri API'yi yeniden başlatamaz. Refresh token'lar opak olduğu için dönüş kimseyi oturumdan atmaz.
+- 2026-12-19: Önyükleme admin anahtarının hash'i tam anahtar üzerinden alınır; veritabanındaki anahtarlarda yalnızca sırrın hash'i durur.
+- 2026-12-19: Neon her görevde `--effort high` ile çalıştırılıyor (kullanıcı isteği).
 
 - 2026-12-18: Roadmap güncellendi — misafir token'ı (HttpOnly çerez + hash), `card_reports`, `PATCH/DELETE /me`, `daily_sets.number`, 09.00–09.00 oyun günü, model adları (Sonnet 5.5 / Haiku 5.5), F6'da sahibe bırakılan adımlar ayrıldı.
