@@ -108,3 +108,10 @@ Ana belge: [`docs/ROADMAP.md`](docs/ROADMAP.md). Bu dosya onun uygulama planı: 
 - **2026-12-19 · F4:** Bugün ve Açılış ekranları Neon'dan, Claude incelemesiyle. API istemcisinde access token yalnızca bellekte; sekmeler arası yenileme Web Locks ile tek uçuşlu (refresh rotation'da sahte "yeniden kullanım" alarmını önler). Açılmış yalan kartında `why_plausible` API'ye eklendi. E2E testleri Playwright ile; API portu `VITE_API_PROXY` ile seçiliyor.
 - **2026-12-19 · F5:** Paylaşım görseli sunucuda Pillow ile; kart metni ve yalanın yeri asla yer almaz, açılıştan önce yalnızca "mühürlendi". Kalibrasyon notu ECE'den (kova orta noktası vs gerçekleşen oran), en az 3 oyun. Arşiv denemesi istemcide puanlanır, sunucuya gönderilmez.
 - **2026-12-19 · F6:** İki imaj (`api`, `web` = frontend + Caddy), ARM64, GHCR. Getirme direktifleri SvelteKit'in hash'li `<meta>` CSP'sinde, `frame-ancestors` vb. Caddy başlığında. Yedek ve JWT dönüşü sunucu cron'unda (`.env` değişince `force-recreate`). SSH dağıtımı `DEPLOY_ENABLED` değişkeniyle açılır; host anahtarı sabitlenmiş. KVKK metnindeki saklama süreleri 04.30 temizlik işiyle uygulanıyor.
+
+## Kaldığımız yer (2026-12-19 akşamı)
+
+- F0–F6 `main`'de; CI yeşil, ilk Deploy koşusu ARM64 imajlarını GHCR'ye itti (SSH adımı `DEPLOY_ENABLED` açılana kadar kapalı).
+- Yerel üretim smoke testi (compose + Caddy + HTTPS) geçti.
+- Proje sahibinde: Oracle makine, alan adı, sunucu `.env`, GHCR erişimi (public ya da `docker login`), GitHub secrets + `DEPLOY_ENABLED=true`, KVKK yer tutucuları (`docs/KVKK.md` ve `/kvkk` sayfası), kapalı beta.
+- Sırada: F7 — beta öncesi mi sonrası mı başlanacağı kararı bekleniyor.
