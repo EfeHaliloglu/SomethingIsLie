@@ -152,7 +152,7 @@ SETS = [
         ),
         (
             "doga",
-            "Çita dünyanın en hızlı kara hayvanıdır: güvenilir ölçümlere göre saatte 130 kilometreye kadar koşabilir ve 0'dan 97 km/s hıza üç saniyeden kısa sürede çıkar.",
+            "Çita dünyanın en hızlı kara hayvanıdır: güvenilir ölçümlere göre saatte 130 kilometreye kadar koşabilir ve 0'dan 97 km/sa hıza üç saniyeden kısa sürede çıkar.",
             "Cheetah",
             [
                 "The highest reliably reported running speed is 104 km/h (65 mph).",
@@ -161,7 +161,7 @@ SETS = [
             ],
             L(
                 "number",
-                "Çita dünyanın en hızlı kara hayvanıdır, ama güvenilir biçimde ölçülen en yüksek hızı saatte 104 km'dir. Sık duyulan 114 km/s rakamı hatalı bir ölçüme dayanır.",
+                "Çita dünyanın en hızlı kara hayvanıdır, ama güvenilir biçimde ölçülen en yüksek hızı saatte 104 km'dir. Sık duyulan 114 km/sa rakamı hatalı bir ölçüme dayanır.",
                 "Çitanın hızı için abartılı rakamlar yaygın olarak dolaşır; karttaki ivmelenme bilgisi gerçek olduğu için yanındaki sahte sayıya da güven taşır.",
             ),
         ),

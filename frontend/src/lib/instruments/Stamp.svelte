@@ -4,18 +4,37 @@
 	import { onMount } from 'svelte';
 
 	interface Props {
-		dateLabel: string;
+		dateLabel?: string;
+		text?: string;
+		tone?: 'red' | 'blue';
+		size?: 'md' | 'sm';
+		inline?: boolean;
 		animate?: boolean;
+		announce?: boolean;
+		tilt?: number;
 		shakeTarget?: HTMLElement | null;
 	}
 
-	let { dateLabel, animate = false, shakeTarget = null }: Props = $props();
+	let {
+		dateLabel = '',
+		text,
+		tone = 'red',
+		size = 'md',
+		inline = false,
+		animate = false,
+		announce = true,
+		tilt = -3.2,
+		shakeTarget = null
+	}: Props = $props();
+
+	const uid = $props.id();
+	const filterId = $derived(`gy-stamp-ink-${uid}`);
 
 	let stampEl: HTMLDivElement | undefined = $state();
 	let bleedEl: HTMLDivElement | undefined = $state();
 	let displaceEl: SVGFEDisplacementMapElement | undefined = $state();
 
-	const label = $derived(t('stamp.sealed', { date: dateLabel }));
+	const label = $derived(text ?? t('stamp.sealed', { date: dateLabel }));
 
 	onMount(() => {
 		const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -29,13 +48,13 @@
 			{
 				scale: 2.25,
 				y: -76,
-				rotation: -9,
+				rotation: tilt - 6,
 				opacity: 0
 			},
 			{
 				scale: 1,
 				y: 0,
-				rotation: -3.2,
+				rotation: tilt,
 				opacity: 1,
 				duration: 0.27,
 				ease: 'power4.in',
@@ -102,11 +121,18 @@
 	});
 </script>
 
-<div class="stamp-stage" role="status" aria-live="polite">
+<div
+	class="stamp-stage"
+	class:inline
+	class:tone-blue={tone === 'blue'}
+	class:size-sm={size === 'sm'}
+	role={announce ? 'status' : undefined}
+	aria-live={announce ? 'polite' : undefined}
+>
 	<!-- Inline SVG filter for organic rubber-stamp ink soak -->
 	<svg class="stamp-defs" width="0" height="0" aria-hidden="true" focusable="false">
 		<defs>
-			<filter id="gy-stamp-ink" x="-8%" y="-15%" width="116%" height="130%">
+			<filter id={filterId} x="-8%" y="-15%" width="116%" height="130%">
 				<feTurbulence
 					type="fractalNoise"
 					baseFrequency="0.68"
@@ -126,9 +152,9 @@
 		</defs>
 	</svg>
 
-	<div class="stamp-body" bind:this={stampEl}>
+	<div class="stamp-body" style="--stamp-tilt: {tilt}deg;" bind:this={stampEl}>
 		<div class="stamp-bleed" bind:this={bleedEl} aria-hidden="true"></div>
-		<div class="stamp-outer">
+		<div class="stamp-outer" style="filter: url(#{filterId});">
 			<div class="stamp-inner">
 				<span class="stamp-text">{label}</span>
 			</div>
@@ -138,10 +164,22 @@
 
 <style>
 	.stamp-stage {
+		--stamp-border: var(--red);
+		--stamp-ink: var(--red-text);
 		display: flex;
 		justify-content: center;
 		padding: var(--space-3) 0 var(--space-2);
 		position: relative;
+	}
+
+	.stamp-stage.inline {
+		display: inline-flex;
+		padding: 0;
+	}
+
+	.stamp-stage.tone-blue {
+		--stamp-border: var(--blue);
+		--stamp-ink: var(--blue);
 	}
 
 	.stamp-defs {
@@ -154,7 +192,7 @@
 	.stamp-body {
 		position: relative;
 		display: inline-block;
-		transform: rotate(-3.2deg);
+		transform: rotate(var(--stamp-tilt, -3.2deg));
 		transform-origin: center center;
 		will-change: transform, opacity;
 	}
@@ -165,7 +203,7 @@
 		display: flex;
 		align-items: center;
 		justify-content: center;
-		border: 3px solid var(--red);
+		border: 3px solid var(--stamp-border);
 		border-radius: 3px;
 		color: transparent;
 		filter: blur(2.2px);
@@ -174,15 +212,14 @@
 	}
 
 	.stamp-outer {
-		border: 3px solid var(--red);
+		border: 3px solid var(--stamp-border);
 		border-radius: 3px;
 		padding: 3px;
-		filter: url(#gy-stamp-ink);
-		background: color-mix(in srgb, var(--red) 6%, transparent);
+		background: color-mix(in srgb, var(--stamp-border) 6%, transparent);
 	}
 
 	.stamp-inner {
-		border: 1.5px solid var(--red);
+		border: 1.5px solid var(--stamp-border);
 		border-radius: 1px;
 		padding: 8px 18px;
 	}
@@ -195,8 +232,27 @@
 		font-size: clamp(1.05rem, 3.6vw, 1.45rem);
 		letter-spacing: 0.08em;
 		line-height: 1.15;
-		color: var(--red);
+		color: var(--stamp-ink);
 		text-transform: uppercase;
 		white-space: nowrap;
+	}
+
+	.stamp-stage.size-sm .stamp-bleed {
+		border-width: 2px;
+	}
+
+	.stamp-stage.size-sm .stamp-outer {
+		border-width: 2px;
+		padding: 2px;
+	}
+
+	.stamp-stage.size-sm .stamp-inner {
+		border-width: 1px;
+		padding: 3px 10px;
+	}
+
+	.stamp-stage.size-sm .stamp-text {
+		font-size: 0.88rem;
+		letter-spacing: 0.1em;
 	}
 </style>

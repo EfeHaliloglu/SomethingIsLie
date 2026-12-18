@@ -2,12 +2,18 @@
 	import { formatTrDate, t } from '#lib/i18n/index.ts';
 	import { themeState, toggleTheme } from '#lib/theme.svelte.ts';
 
+	interface NavLink {
+		href: string;
+		label: string;
+	}
+
 	interface Props {
 		setNumber: number | null;
 		setDate: string | null;
+		navLink?: NavLink | null;
 	}
 
-	let { setNumber = null, setDate = null }: Props = $props();
+	let { setNumber = null, setDate = null, navLink = null }: Props = $props();
 
 	// Visual-only audio toggle (default off in F4a)
 	let soundEnabled = $state(false);
@@ -24,8 +30,17 @@
 	<div class="topbar-inner">
 		<a class="wordmark" href="/">{t('app.name')}</a>
 
-		{#if fileLabel}
-			<div class="dossier-id" aria-label={fileLabel}>{fileLabel}</div>
+		{#if fileLabel || navLink}
+			<div class="center-meta">
+				{#if fileLabel}
+					<div class="dossier-id" aria-label={fileLabel}>{fileLabel}</div>
+				{/if}
+				{#if navLink}
+					<nav class="topbar-nav" aria-label={navLink.label}>
+						<a class="dossier-link" href={navLink.href}>{navLink.label}</a>
+					</nav>
+				{/if}
+			</div>
 		{/if}
 
 		<div class="controls">
@@ -137,8 +152,16 @@
 		white-space: nowrap;
 	}
 
-	.dossier-id {
+	.center-meta {
 		justify-self: center;
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		flex-wrap: wrap;
+		gap: var(--space-2) var(--space-3);
+	}
+
+	.dossier-id {
 		font-family: var(--font-mono);
 		font-size: 0.78rem;
 		font-weight: 500;
@@ -146,6 +169,26 @@
 		color: var(--ink-muted);
 		text-transform: uppercase;
 		white-space: nowrap;
+	}
+
+	.topbar-nav {
+		display: inline-flex;
+		align-items: center;
+	}
+
+	.dossier-link {
+		font-family: var(--font-mono);
+		font-size: 0.74rem;
+		font-weight: 600;
+		letter-spacing: 0.05em;
+		color: var(--blue);
+		text-decoration: underline;
+		text-underline-offset: 3px;
+		white-space: nowrap;
+	}
+
+	.dossier-link:hover {
+		color: var(--ink);
 	}
 
 	.controls {
@@ -200,10 +243,18 @@
 			font-size: 1.12rem;
 		}
 
-		.dossier-id {
+		.center-meta {
 			grid-column: 1 / -1;
 			grid-row: 2;
 			justify-self: start;
+			justify-content: flex-start;
+		}
+
+		.dossier-id {
+			font-size: 0.72rem;
+		}
+
+		.dossier-link {
 			font-size: 0.72rem;
 		}
 

@@ -1,11 +1,11 @@
 <script lang="ts">
 	import { ApiError } from '#lib/api/client.ts';
-	import { ensureIdentity, getToday, seal } from '#lib/api/game.ts';
+	import { ensureIdentity, getSetsList, getToday, seal } from '#lib/api/game.ts';
 	import type { Submission, TodaySet } from '#lib/api/types.ts';
 	import PolygraphSummary from '#lib/components/PolygraphSummary.svelte';
 	import TopBar from '#lib/components/TopBar.svelte';
 	import WitnessCard from '#lib/components/WitnessCard.svelte';
-	import { formatTrDate, t } from '#lib/i18n/index.ts';
+	import { formatTrDate, previousIsoDate, t } from '#lib/i18n/index.ts';
 	import InkWell from '#lib/instruments/InkWell.svelte';
 	import Needle from '#lib/instruments/Needle.svelte';
 	import Stamp from '#lib/instruments/Stamp.svelte';
@@ -35,8 +35,9 @@
 	let hoveredCard = $state<number | null>(null);
 	let visibleCenterCard = $state<number | null>(null);
 
-	// Countdown string
+	// Countdown string & yesterday dossier link
 	let countdownLabel = $state('');
+	let yesterdayHref = $state<string | null>(null);
 
 	// Element references
 	let deskEl = $state<HTMLElement | undefined>(undefined);
@@ -104,6 +105,23 @@
 			}
 			countdownLabel = formatCountdown(data.reveal_at);
 			loadState = 'ready';
+
+			// Check if yesterday's revealed dossier exists (date - 1 day)
+			const prevDate = previousIsoDate(data.date);
+			if (prevDate) {
+				void getSetsList(5, 0)
+					.then((list) => {
+						const hasYesterday = list.items.some(
+							(item) => item.date === prevDate && item.revealed
+						);
+						yesterdayHref = hasYesterday ? `/dosya/${prevDate}` : null;
+					})
+					.catch(() => {
+						yesterdayHref = null;
+					});
+			} else {
+				yesterdayHref = null;
+			}
 		} catch (err) {
 			if (err instanceof ApiError && err.status === 404) {
 				loadState = 'not_found';
@@ -268,7 +286,11 @@
 </script>
 
 <div class="page-shell">
-	<TopBar setNumber={todaySet?.number ?? null} setDate={todaySet?.date ?? null} />
+	<TopBar
+		setNumber={todaySet?.number ?? null}
+		setDate={todaySet?.date ?? null}
+		navLink={yesterdayHref ? { href: yesterdayHref, label: t('nav.yesterdayFile') } : null}
+	/>
 
 	<Needle bind:this={needleRef} {activeCard} {sealed} />
 
@@ -295,9 +317,14 @@
 		{:else if todaySet}
 			<div class="prompt-row">
 				<h1 class="prompt">{t('today.prompt')}</h1>
-				{#if countdownLabel}
-					<span class="countdown" aria-live="off">{countdownLabel}</span>
-				{/if}
+				<div class="prompt-meta">
+					{#if countdownLabel}
+						<span class="countdown" aria-live="off">{countdownLabel}</span>
+					{/if}
+					{#if yesterdayHref}
+						<a class="yesterday-link" href={yesterdayHref}>{t('nav.yesterdayFile')} →</a>
+					{/if}
+				</div>
 			</div>
 
 			{#if actionError}
@@ -360,6 +387,7 @@
 		min-height: 100dvh;
 		display: flex;
 		flex-direction: column;
+		overflow-x: clip;
 	}
 
 	.desk {
@@ -392,6 +420,13 @@
 		line-height: 1.2;
 	}
 
+	.prompt-meta {
+		display: flex;
+		align-items: baseline;
+		flex-wrap: wrap;
+		gap: var(--space-2) var(--space-3);
+	}
+
 	.countdown {
 		font-family: var(--font-mono);
 		font-size: 0.78rem;
@@ -400,6 +435,21 @@
 		letter-spacing: 0.08em;
 		color: var(--red-text);
 		white-space: nowrap;
+	}
+
+	.yesterday-link {
+		font-family: var(--font-mono);
+		font-size: 0.76rem;
+		font-weight: 600;
+		letter-spacing: 0.04em;
+		color: var(--blue);
+		text-decoration: underline;
+		text-underline-offset: 3px;
+		white-space: nowrap;
+	}
+
+	.yesterday-link:hover {
+		color: var(--ink);
 	}
 
 	.error-banner {

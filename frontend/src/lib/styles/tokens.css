@@ -9,6 +9,7 @@
 	--red-text: #a8241f;
 	--red-wash: rgba(200, 49, 43, 0.16);
 	--blue: #2d4b8e;
+	--on-blue: #fffaf5;
 	--grid-major: rgba(200, 49, 43, 0.14);
 	--grid-minor: rgba(200, 49, 43, 0.045);
 	--grid: var(--grid-major);
@@ -46,9 +47,10 @@
 		--ink-muted: #bdb4a0;
 		--ink-subtle: #9d9482;
 		--red: #c8312b;
-		--red-text: #ed6a63;
+		--red-text: #f27c75;
 		--red-wash: rgba(200, 49, 43, 0.24);
 		--blue: #7aa0e6;
+		--on-blue: #16150f;
 		--grid-major: rgba(214, 160, 60, 0.16);
 		--grid-minor: rgba(214, 160, 60, 0.045);
 		--grid: var(--grid-major);
@@ -72,9 +74,10 @@
 	--ink-muted: #bdb4a0;
 	--ink-subtle: #9d9482;
 	--red: #c8312b;
-	--red-text: #ed6a63;
+	--red-text: #f27c75;
 	--red-wash: rgba(200, 49, 43, 0.24);
 	--blue: #7aa0e6;
+	--on-blue: #16150f;
 	--grid-major: rgba(214, 160, 60, 0.16);
 	--grid-minor: rgba(214, 160, 60, 0.045);
 	--grid: var(--grid-major);

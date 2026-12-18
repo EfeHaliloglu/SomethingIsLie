@@ -1,5 +1,13 @@
 import { apiFetch, ApiError, refresh } from './client.ts';
-import type { GuestResponse, Submission, SubmissionCreate, TodaySet } from './types.ts';
+import type {
+	ArchiveSetList,
+	CardReportOut,
+	GuestResponse,
+	SetDetail,
+	Submission,
+	SubmissionCreate,
+	TodaySet
+} from './types.ts';
 
 const MAX_DWELL_MS = 3_600_000;
 
@@ -25,6 +33,46 @@ export async function getToday(): Promise<TodaySet> {
 		method: 'GET',
 		skipAuthRetry: true
 	});
+}
+
+export async function getSetByDate(date: string): Promise<SetDetail> {
+	return apiFetch<SetDetail>(`/sets/${encodeURIComponent(date)}`, {
+		method: 'GET',
+		skipAuthRetry: true
+	});
+}
+
+export async function getSetsList(limit = 10, offset = 0): Promise<ArchiveSetList> {
+	const params = new URLSearchParams({
+		limit: String(limit),
+		offset: String(offset)
+	});
+	return apiFetch<ArchiveSetList>(`/sets?${params.toString()}`, {
+		method: 'GET',
+		skipAuthRetry: true
+	});
+}
+
+export async function reportCard(
+	date: string,
+	position: number,
+	reason: string
+): Promise<CardReportOut> {
+	const submit = () =>
+		apiFetch<CardReportOut>(`/sets/${encodeURIComponent(date)}/cards/${position}/report`, {
+			method: 'POST',
+			body: JSON.stringify({ reason })
+		});
+
+	try {
+		return await submit();
+	} catch (err) {
+		if (err instanceof ApiError && err.status === 401) {
+			await createGuest();
+			return submit();
+		}
+		throw err;
+	}
 }
 
 function sanitizeDwellMs(dwellMs?: number[]): number[] | undefined {
