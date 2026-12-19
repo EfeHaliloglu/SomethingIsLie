@@ -1,6 +1,8 @@
 <script lang="ts">
 	import TopBar from '#lib/components/TopBar.svelte';
-	import { t } from '#lib/i18n/index.ts';
+	import { localeState, t } from '#lib/i18n/index.ts';
+
+	const isEnglish = $derived(localeState.locale === 'en');
 </script>
 
 <svelte:head>
@@ -12,6 +14,21 @@
 
 	<main class="desk">
 		<article class="prose-sheet">
+			{#if isEnglish}
+				<aside class="en-summary" aria-labelledby="kvkk-en-summary">
+					<h2 id="kvkk-en-summary" class="en-summary-title">{t('kvkk.enNoticeTitle')}</h2>
+					<p>{t('kvkk.enNoticeIntro')}</p>
+					<ul class="dossier-list">
+						<li>{t('kvkk.enSummary1')}</li>
+						<li>{t('kvkk.enSummary2')}</li>
+						<li>{t('kvkk.enSummary3')}</li>
+						<li>{t('kvkk.enSummary4')}</li>
+						<li>{t('kvkk.enSummary5')}</li>
+					</ul>
+				</aside>
+			{/if}
+
+			<div lang="tr">
 			<header class="sheet-head">
 				<span class="kicker">{t('kvkk.kicker')}</span>
 				<h1 class="title">Kişisel Verilerin Korunması Aydınlatma Metni</h1>
@@ -32,42 +49,82 @@
 
 			<section class="prose-section" aria-labelledby="kvkk-2">
 				<h2 id="kvkk-2">2. Hangi verileri işliyoruz?</h2>
-				<ul class="dossier-list">
-					<li>
-						<strong>Kullanıcı adı ve parolanın tek yönlü özeti (argon2id)</strong> — hesap açarsanız;
-						hesabınıza giriş için.
-					</li>
-					<li>
-						<strong>Misafir kimliği (rastgele bir belirtecin özeti)</strong> — hesapsız oynarsanız;
-						aynı gün iki kez oynanmasını önlemek ve sonuçlarınızı göstermek için.
-					</li>
-					<li>
-						<strong>Oyun kayıtları: güven dağılımınız, mühür zamanı, puan</strong> — her oyunda;
-						puanlama, seri, kalibrasyon ve sicil istatistikleri için.
-					</li>
-					<li>
-						<strong>Kart başına toplam okuma süresi (saniye)</strong> — ayarlardan kapatmadıysanız;
-						"Senin poligrafın" özelliği ve toplu istatistikler için.
-					</li>
-					<li>
-						<strong>Oturum kayıtları: oturum belirtecinin özeti, tarayıcı bilgisi (User-Agent)</strong>
-						— giriş yaptığınızda; oturumunuzu güvenle yenilemek ve şüpheli kullanımı fark etmek için.
-						Süresi dolan oturum kayıtları en geç 30 gün sonra silinir.
-					</li>
-					<li>
-						<strong>Hata bildirimi metni</strong> — bir kartı bildirirseniz; içeriğin düzeltilmesi
-						için.
-					</li>
-					<li>
-						<strong>IP adresi</strong> — her istekte, kısa süreli; güvenlik ve kötüye kullanımı
-						önleme (hız sınırı) için. Kalıcı olarak saklanmaz.
-					</li>
-					<li>
-						<strong>Sunucu kayıtları (zaman, istek yolu, durum kodu)</strong> — her istekte; hizmetin
-						işletilmesi ve hata ayıklama için. Boyutu sınırlıdır (servis başına en fazla 30 MB),
-						eskiyen kayıtlar otomatik silinir.
-					</li>
-				</ul>
+				<div class="table-wrap">
+					<table class="kvkk-table">
+						<thead>
+							<tr>
+								<th scope="col">Veri</th>
+								<th scope="col">Ne zaman</th>
+								<th scope="col">Neden</th>
+							</tr>
+						</thead>
+						<tbody>
+							<tr>
+								<td>Kullanıcı adı ve parolanın tek yönlü özeti (argon2id)</td>
+								<td>Hesap açarsanız</td>
+								<td>Hesabınıza giriş</td>
+							</tr>
+							<tr>
+								<td>Misafir kimliği (rastgele bir belirtecin özeti)</td>
+								<td>Hesapsız oynarsanız</td>
+								<td>Aynı gün iki kez oynanmasını önlemek, sonuçlarınızı göstermek</td>
+							</tr>
+							<tr>
+								<td>Oyun kayıtları: güven dağılımınız, mühür zamanı, puan</td>
+								<td>Her oyunda</td>
+								<td>Puanlama, seri, kalibrasyon ve sicil istatistikleri</td>
+							</tr>
+							<tr>
+								<td>Kart başına toplam okuma süresi (saniye)</td>
+								<td>Ayarlardan kapatmadıysanız</td>
+								<td>"Senin poligrafın" özelliği ve toplu istatistikler</td>
+							</tr>
+							<tr>
+								<td>Oturum kayıtları: oturum belirtecinin özeti, tarayıcı bilgisi (User-Agent)</td>
+								<td>Giriş yaptığınızda</td>
+								<td>
+									Oturumu güvenle yenilemek, şüpheli kullanımı fark etmek; süresi dolan kayıtlar en
+									geç 30 gün sonra silinir
+								</td>
+							</tr>
+							<tr>
+								<td>Hata bildirimi metni</td>
+								<td>Bir kartı bildirirseniz</td>
+								<td>İçeriğin düzeltilmesi</td>
+							</tr>
+							<tr>
+								<td>Masa üyelikleri: masa adı, katılma zamanı</td>
+								<td>Bir masa kurar ya da katılırsanız</td>
+								<td>
+									Arkadaş grubu sıralaması. Aynı masadaki üyeler <strong>kullanıcı adınızı</strong>,
+									haftalık toplam puanınızı ve o hafta oynadığınız dosya sayısını görür; güven
+									dağılımınız ya da okuma süreniz gösterilmez
+								</td>
+							</tr>
+							<tr>
+								<td>Telegram sohbet kimliği</td>
+								<td>Telegram botunda <code>/abone</code> derseniz</td>
+								<td>
+									Günlük duyuruyu göndermek; <code>/abonelik_iptal</code> ile ya da botu
+									engellediğinizde silinir
+								</td>
+							</tr>
+							<tr>
+								<td>IP adresi</td>
+								<td>Her istekte, kısa süreli</td>
+								<td>Güvenlik ve kötüye kullanımı önleme (hız sınırı); kalıcı olarak saklanmaz</td>
+							</tr>
+							<tr>
+								<td>Sunucu kayıtları (zaman, istek yolu, durum kodu)</td>
+								<td>Her istekte</td>
+								<td>
+									Hizmetin işletilmesi ve hata ayıklama; boyutu sınırlıdır (servis başına en fazla
+									30 MB), eskiyen kayıtlar otomatik silinir
+								</td>
+							</tr>
+						</tbody>
+					</table>
+				</div>
 				<p>
 					E-posta adresi, gerçek ad, telefon, konum, rehber ya da reklam kimliği
 					<strong>toplamıyoruz</strong>. Okuma süresi yalnızca kart başına toplam saniyedir; fare
@@ -84,8 +141,8 @@
 					</li>
 					<li>Güvenlik ve oturum kayıtları, IP adresi: veri sorumlusunun meşru menfaati (m. 5/2-f).</li>
 					<li>
-						Okuma süresi: meşru menfaat (m. 5/2-f); <a href="/sicil">Sicil → Ayarlar</a>'dan
-						dilediğiniz zaman kapatabilirsiniz.
+						Okuma süresi: meşru menfaat (m. 5/2-f); <a href="/sicil">ayarlardan</a> dilediğiniz
+						zaman kapatabilirsiniz.
 					</li>
 				</ul>
 			</section>
@@ -96,8 +153,8 @@
 					Yalnızca hizmet için zorunlu, <strong>HttpOnly</strong> ve <strong>Secure</strong>
 					çerezler kullanılır: oturum yenileme çerezi (<code>gy_refresh</code>, en fazla 7 gün) ve
 					misafir çerezi (<code>gy_guest</code>). Tarayıcının yerel deposunda yalnızca tema
-					(açık/karanlık) ve okuma süresi tercihi tutulur. Reklam, analitik ya da üçüncü taraf
-					çerezi yoktur.
+					(açık/karanlık), ses, dil ve okuma süresi tercihleri tutulur. Reklam, analitik ya da üçüncü
+					taraf çerezi yoktur.
 				</p>
 			</section>
 
@@ -123,6 +180,10 @@
 					</li>
 					<li>Misafir verileri: son kullanımdan itibaren en fazla 1 yıl.</li>
 					<li>Hata bildirimleri: incelendikten sonra en fazla 1 yıl.</li>
+					<li>
+						Masa üyeliği: masadan ayrılana, masa sahibi sizi çıkarana ya da hesabınız silinene
+						kadar. Üyesi kalmayan masa silinir.
+					</li>
 				</ul>
 			</section>
 
@@ -140,6 +201,7 @@
 					hakkınız saklıdır.
 				</p>
 			</section>
+			</div>
 		</article>
 	</main>
 </div>
@@ -166,6 +228,25 @@
 		border-radius: var(--radius);
 		box-shadow: var(--shadow-card);
 		padding: var(--space-7) var(--space-6);
+	}
+
+	.en-summary {
+		margin-bottom: var(--space-6);
+		padding: var(--space-4) var(--space-5);
+		background: var(--paper);
+		border: 1px solid var(--border-strong);
+		border-left: 3px solid var(--blue);
+		border-radius: var(--radius);
+	}
+
+	.en-summary-title {
+		margin: 0 0 var(--space-2);
+		font-family: var(--font-mono);
+		font-size: 0.76rem;
+		font-weight: 700;
+		letter-spacing: 0.08em;
+		text-transform: uppercase;
+		color: var(--blue);
 	}
 
 	.sheet-head {
@@ -258,6 +339,50 @@
 		font-size: 1rem;
 		line-height: 1.66;
 		color: var(--ink);
+	}
+
+	.table-wrap {
+		margin: 0 0 var(--space-4);
+		overflow-x: auto;
+		border: 1px solid var(--border-hairline);
+		border-radius: var(--radius);
+		background: var(--paper);
+	}
+
+	.kvkk-table {
+		width: 100%;
+		border-collapse: collapse;
+		font-family: var(--font-body);
+		font-size: 0.94rem;
+		line-height: 1.55;
+		color: var(--ink);
+	}
+
+	.kvkk-table th,
+	.kvkk-table td {
+		padding: var(--space-2) var(--space-3);
+		text-align: left;
+		vertical-align: top;
+		border-bottom: 1px solid var(--border-hairline);
+	}
+
+	.kvkk-table thead th {
+		font-family: var(--font-mono);
+		font-size: 0.72rem;
+		font-weight: 600;
+		letter-spacing: 0.06em;
+		text-transform: uppercase;
+		color: var(--ink-muted);
+		background: var(--paper-recessed);
+		border-bottom: 1.5px solid var(--border-strong);
+	}
+
+	.kvkk-table tbody tr:last-child td {
+		border-bottom: none;
+	}
+
+	.kvkk-table tbody td:first-child {
+		font-weight: 600;
 	}
 
 	@media (max-width: 600px) {

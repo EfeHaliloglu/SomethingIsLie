@@ -76,13 +76,20 @@ test.describe('Açılış ekranı — /dosya/[tarih]', () => {
 		await expect(page.getByRole('link', { name: 'Bugünün dosyası' }).first()).toBeVisible();
 	});
 
-	test('bugünün açılmamış setine gidilince ana sayfaya yönlendirir', async ({ page }) => {
-		await page.goto('/dosya/2026-12-18');
+	test('bugünün açılmamış setine gidilince ana sayfaya yönlendirir', async ({ page, request }) => {
+		const todayRes = await request.get('/api/v1/sets/today');
+		expect(todayRes.ok()).toBe(true);
+		const todayJson = (await todayRes.json()) as { date: string };
+
+		const [y, m, d] = todayJson.date.split('-').map(Number);
+		const prevDate = new Date(Date.UTC(y, m - 1, d - 1)).toISOString().slice(0, 10);
+
+		await page.goto(`/dosya/${todayJson.date}`);
 		await expect(page).toHaveURL(/\/$/, { timeout: 15_000 });
 		await expect(page.getByText('Biri yalan. Hangisi?')).toBeVisible({ timeout: 15_000 });
 		await expect(page.getByRole('link', { name: /Dünkü dosya/i }).first()).toHaveAttribute(
 			'href',
-			'/dosya/2026-12-17'
+			`/dosya/${prevDate}`
 		);
 	});
 

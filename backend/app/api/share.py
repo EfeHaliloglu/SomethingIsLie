@@ -19,7 +19,7 @@ from app.game.calibration import calibration_grade
 from app.game.clock import NowDep
 from app.game.queries import get_visible_set
 from app.game.reveal import ensure_revealed
-from app.models import Submission, UserStats
+from app.models import DEFAULT_EDITION, DailySet, Submission, UserStats
 from app.security.deps import SettingsDep
 from app.share.og import ShareCard, render_cached
 
@@ -30,13 +30,13 @@ _NOT_FOUND = "Paylaşım bulunamadı"
 async def _share_card(
     session: SessionDep, d: date, submission_id: uuid.UUID, now: NowDep
 ) -> ShareCard:
-    dset = await get_visible_set(session, d, now)
-    if dset is None:
-        raise HTTPException(status.HTTP_404_NOT_FOUND, detail=_NOT_FOUND)
-    sub = await session.scalar(
-        select(Submission).where(Submission.id == submission_id, Submission.set_id == dset.id)
-    )
+    # Gönderim kimliği seti (ve baskısını) belirler; tarih yalnızca tutarlılık için denetlenir.
+    sub = await session.get(Submission, submission_id)
     if sub is None:
+        raise HTTPException(status.HTTP_404_NOT_FOUND, detail=_NOT_FOUND)
+    lang = await session.scalar(select(DailySet.lang).where(DailySet.id == sub.set_id))
+    dset = await get_visible_set(session, d, now, lang or DEFAULT_EDITION)
+    if dset is None or dset.id != sub.set_id:
         raise HTTPException(status.HTTP_404_NOT_FOUND, detail=_NOT_FOUND)
     revealed = is_revealed(dset.publish_date, now)
     if revealed and sub.score is None:
@@ -52,7 +52,24 @@ async def _share_card(
         day=dset.publish_date,
         score=sub.score if revealed else None,
         grade=grade,
+        lang=dset.lang,
     )
+
+
+_PAGE_TEXT = {
+    "tr": {
+        "site": "Günün Yalanı",
+        "points": "{s} puan",
+        "grade": " · kalibrasyon {g}",
+        "pitch": "Beş ifade, biri yalan. Sen bulabilir misin?",
+    },
+    "en": {
+        "site": "Lie of the Day",
+        "points": "{s} points",
+        "grade": " · calibration {g}",
+        "pitch": "Five statements, one lie. Can you spot it?",
+    },
+}
 
 
 def _cache_header(card: ShareCard) -> str:
@@ -80,20 +97,25 @@ async def share_page(
     card = await _share_card(session, d, submission_id, now)
     origin = settings.public_origin.rstrip("/")
     image = f"{origin}/api/v1/share/{d.isoformat()}/{submission_id}.png"
-    target = f"{origin}/dosya/{d.isoformat()}" if card.score is not None else f"{origin}/"
-    title = f"Günün Yalanı #{card.number}"
+    query = "" if card.lang == DEFAULT_EDITION else f"?lang={card.lang}"
+    target = (
+        f"{origin}/dosya/{d.isoformat()}{query}" if card.score is not None else f"{origin}/{query}"
+    )
+    t = _PAGE_TEXT.get(card.lang, _PAGE_TEXT[DEFAULT_EDITION])
+    title = f"{t['site']} #{card.number}"
     if card.score is not None:
-        desc = f"{card.score:.0f} puan" + (f" · kalibrasyon {card.grade}" if card.grade else "")
-        desc += " — Beş ifade, biri yalan. Sen bulabilir misin?"
+        desc = t["points"].format(s=f"{card.score:.0f}")
+        desc += t["grade"].format(g=card.grade) if card.grade else ""
+        desc += " — " + t["pitch"]
     else:
-        desc = "Beş ifade, biri yalan. Sen bulabilir misin?"
+        desc = t["pitch"]
     e = html.escape
     page = f"""<!doctype html>
-<html lang="tr"><head><meta charset="utf-8">
+<html lang="{e(card.lang)}"><head><meta charset="utf-8">
 <title>{e(title)}</title>
 <meta name="robots" content="noindex">
 <meta property="og:type" content="website">
-<meta property="og:site_name" content="Günün Yalanı">
+<meta property="og:site_name" content="{e(t["site"])}">
 <meta property="og:title" content="{e(title)}">
 <meta property="og:description" content="{e(desc)}">
 <meta property="og:image" content="{e(image)}">

@@ -149,6 +149,7 @@ async def make_set(  # type: ignore[no-untyped-def]
     number: int | None = None,
     lie_position: int = 3,
     status: str = "approved",
+    lang: str = "tr",
 ):
     from app.models import Card, DailySet, Source
 
@@ -162,6 +163,7 @@ async def make_set(  # type: ignore[no-untyped-def]
     session.add(src)
     await session.flush()
     dset = DailySet(
+        lang=lang,
         number=number or publish_date.toordinal() % 100000,
         publish_date=publish_date,
         status=status,

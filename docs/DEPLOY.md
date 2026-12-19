@@ -204,3 +204,47 @@ GHCR'ye gider; sunucuda `pull → alembic upgrade head → up -d` çalışır ve
 - [ ] UptimeRobot yeşil; bütçe uyarısı kurulu
 - [ ] KVKK aydınlatma metni (`/kvkk`) yayında ve veri sorumlusu bilgileri dolduruldu
 - [ ] 7 günlük kapalı beta: ≥ 20 oyuncu, kandırma oranı (%35–60 hedef) ve hata bildirimleri incelendi
+
+## 9. Telegram botu (isteğe bağlı)
+
+Herkese açık Telegram botu (`python -m app.bot`), veritabanına bağlanmaz; yalnızca kendi API'sinin
+herkese açık uçlarını (`GET /api/v1/sets/today`, `GET /api/v1/sets/{date}`, `GET /api/v1/sets?limit=2`)
+`read:public` kapsamlı bir API anahtarıyla okur. Bu nedenle admin uyarı botundan (`TELEGRAM_BOT_TOKEN`)
+**ayrı** bir bot token'ı kullanır ve Docker Compose'da `bot` profiliyle isteğe bağlı çalışır.
+
+1. **BotFather'dan token alın:** Telegram'da `@BotFather` sohbetinde `/newbot` komutuyla yeni bir bot
+   oluşturun ve verilen token'ı `.env` içine `TELEGRAM_PUBLIC_BOT_TOKEN=...` olarak yazın.
+2. **`read:public` API anahtarı üretin:** Admin (veya kayıtlı bir) hesapla giriş yapıp
+   `POST /api/v1/me/api-keys` ucundan `read:public` kapsamlı bir anahtar oluşturun (anahtar yalnızca
+   bir kez gösterilir):
+
+```bash
+ACCESS_TOKEN=$(curl -fsS -X POST "https://<alan-adı>/api/v1/auth/login" \
+  -H "Content-Type: application/json" \
+  -d '{"username":"<kullanıcı-adı>","password":"<parola>"}' | python3 -c "import sys,json; print(json.load(sys.stdin)['access_token'])")
+
+curl -fsS -X POST "https://<alan-adı>/api/v1/me/api-keys" \
+  -H "Authorization: Bearer $ACCESS_TOKEN" \
+  -H "Content-Type: application/json" \
+  -d '{"name":"telegram-bot","scopes":["read:public"]}'
+```
+
+   Dönen `key` değerini `.env` dosyasına `BOT_API_KEY=...` olarak ekleyin.
+3. **BotFather'a komut listesini girin:** `@BotFather` sohbetinde `/setcommands` yazın, botunuzu
+   seçin ve şu listeyi yapıştırın:
+
+```text
+bugun - Bugünün 5 ifadesini göster
+dun - Son açılan dosyanın cevabını göster
+abone - Her sabah 09.02 günlük duyurusuna abone ol
+abonelik_iptal - Günlük duyuru aboneliğini iptal et
+yardim - Komutlar ve oyun hakkında bilgi
+```
+
+4. **Profil ile başlatın:** Token ve anahtar `.env`'de tanımlı değilken normal `docker compose up -d`
+   komutu bot servisini başlatmaz. Botu etkinleştirmek için:
+
+```bash
+docker compose --profile bot up -d
+docker compose --profile bot logs -f --tail=100 bot
+```

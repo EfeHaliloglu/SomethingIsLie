@@ -38,6 +38,10 @@ class SetStatus(StrEnum):
 
 PLAYABLE_STATUSES = (SetStatus.APPROVED.value, SetStatus.PUBLISHED.value, SetStatus.REVEALED.value)
 
+# İçerik baskıları (kart dili). Her baskının kendi günlük seti ve dosya numarası vardır.
+EDITIONS = ("tr", "en")
+DEFAULT_EDITION = "tr"
+
 
 class MutationType(StrEnum):
     NUMBER = "number"
@@ -69,21 +73,27 @@ class DailySet(IdMixin, CreatedAtMixin, Base):
             name="status_valid",
         ),
         CheckConstraint("lie_position BETWEEN 1 AND 5", name="lie_position_range"),
+        CheckConstraint("lang IN ('tr', 'en')", name="lang_valid"),
         # Reddedilen set tarihi ve numarayı bloke etmez; yerine yeni taslak üretilebilir.
         Index(
-            "uq_daily_sets_publish_date_active",
+            "uq_daily_sets_lang_publish_date_active",
+            "lang",
             "publish_date",
             unique=True,
             postgresql_where=text("status <> 'rejected'"),
         ),
         Index(
-            "uq_daily_sets_number_active",
+            "uq_daily_sets_lang_number_active",
+            "lang",
             "number",
             unique=True,
             postgresql_where=text("status <> 'rejected'"),
         ),
     )
 
+    lang: Mapped[str] = mapped_column(
+        String(8), nullable=False, default=DEFAULT_EDITION, server_default=DEFAULT_EDITION
+    )
     number: Mapped[int] = mapped_column(Integer, nullable=False)
     publish_date: Mapped[date] = mapped_column(Date, nullable=False)
     status: Mapped[str] = mapped_column(String(16), nullable=False, default=SetStatus.DRAFT.value)

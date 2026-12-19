@@ -43,6 +43,7 @@ export interface Submission {
 }
 
 export interface TodaySet {
+	lang: string;
 	number: number;
 	date: string;
 	revealed: false;
@@ -87,6 +88,7 @@ export interface HistoryItem {
 	date: string;
 	number: number;
 	score: number;
+	lang: string;
 }
 
 export interface MeStats {
@@ -113,6 +115,7 @@ export interface SetStats {
 }
 
 export interface RevealedSet {
+	lang: string;
 	number: number;
 	date: string;
 	revealed: true;
@@ -147,6 +150,7 @@ export type AdminCard = RevealedCard;
 
 export interface AdminSet {
 	id: string;
+	lang: string;
 	number: number;
 	publish_date: string;
 	status: string;
@@ -182,6 +186,7 @@ export interface AdminReport {
 	created_at: string;
 	set_date: string;
 	set_number: number;
+	set_lang: string;
 	card_position: number;
 	card_text: string;
 	is_lie: boolean;
@@ -194,6 +199,7 @@ export interface AdminReportPatch {
 
 export interface AdminRun {
 	id: string;
+	lang: string;
 	started_at: string;
 	finished_at: string | null;
 	status: string;
@@ -216,4 +222,31 @@ export interface AdminOverview {
 
 export interface GenerateOut {
 	run_id: string;
+}
+
+export interface TableOut {
+	code: string;
+	name: string;
+	member_count: number;
+	is_owner: boolean;
+}
+
+export interface TableMember {
+	username: string;
+	total_score: number;
+	games: number;
+	rank: number;
+	is_me: boolean;
+	is_owner: boolean;
+}
+
+export interface TableDetail {
+	code: string;
+	name: string;
+	member_count: number;
+	is_owner: boolean;
+	week_start: string;
+	week_end: string;
+	revealed_sets: number;
+	members: TableMember[];
 }

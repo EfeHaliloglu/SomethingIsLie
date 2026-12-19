@@ -2,6 +2,7 @@
 	import type { Card } from '#lib/api/types.ts';
 	import { formatCategory, t } from '#lib/i18n/index.ts';
 	import InkStain from '#lib/instruments/InkStain.svelte';
+	import { playTick, startInk, stopInk } from '#lib/sound.svelte.ts';
 	import CardTrace from './CardTrace.svelte';
 
 	interface Props {
@@ -57,11 +58,16 @@
 	let unitAccumulator = 0;
 	let pouredDuringPress = 0;
 	let lastQuickTapAt = 0;
+	let inkSoundActive = false;
 
 	function stopPouring(): void {
 		if (pourRaf !== null) {
 			cancelAnimationFrame(pourRaf);
 			pourRaf = null;
+		}
+		if (inkSoundActive) {
+			inkSoundActive = false;
+			stopInk();
 		}
 		if (isPouring) {
 			isPouring = false;
@@ -86,6 +92,10 @@
 			if (!isPouring) {
 				isPouring = true;
 				onPouringChange(true);
+				if (remaining > 0 && !inkSoundActive) {
+					inkSoundActive = true;
+					startInk();
+				}
 			}
 			if (remaining > 0) {
 				// First 400ms slow (6 -> 11 units/s), then accelerates up to ~30 units/s
@@ -111,6 +121,10 @@
 
 		if (remaining <= 0 && elapsed >= 90) {
 			// Hokka empty: pause pouring until released
+			if (inkSoundActive) {
+				inkSoundActive = false;
+				stopInk();
+			}
 			pourRaf = null;
 			return;
 		}
@@ -170,11 +184,13 @@
 			case 'ArrowUp':
 			case 'ArrowRight':
 				e.preventDefault();
+				if (remaining > 0) playTick();
 				onDelta(5);
 				break;
 			case 'ArrowDown':
 			case 'ArrowLeft':
 				e.preventDefault();
+				if (confidence > 0) playTick();
 				onDelta(-5);
 				break;
 			case 'Home':

@@ -22,6 +22,8 @@ Bu metin, 6698 sayılı Kişisel Verilerin Korunması Kanunu ("KVKK") madde 10 u
 | Kart başına toplam okuma süresi (saniye) | Ayarlardan kapatmadıysanız | "Senin poligrafın" özelliği ve toplu istatistikler |
 | Oturum kayıtları: oturum belirtecinin özeti, tarayıcı bilgisi (User-Agent) | Giriş yaptığınızda | Oturumu güvenle yenilemek, şüpheli kullanımı fark etmek; süresi dolan kayıtlar en geç 30 gün sonra silinir |
 | Hata bildirimi metni | Bir kartı bildirirseniz | İçeriğin düzeltilmesi |
+| Masa üyelikleri: masa adı, katılma zamanı | Bir masa kurar ya da katılırsanız | Arkadaş grubu sıralaması. Aynı masadaki üyeler **kullanıcı adınızı**, haftalık toplam puanınızı ve o hafta oynadığınız dosya sayısını görür; güven dağılımınız ya da okuma süreniz gösterilmez |
+| Telegram sohbet kimliği | Telegram botunda `/abone` derseniz | Günlük duyuruyu göndermek; `/abonelik_iptal` ile ya da botu engellediğinizde silinir |
 | IP adresi | Her istekte, kısa süreli | Güvenlik ve kötüye kullanımı önleme (hız sınırı); kalıcı olarak saklanmaz |
 | Sunucu kayıtları (zaman, istek yolu, durum kodu) | Her istekte | Hizmetin işletilmesi ve hata ayıklama; boyutu sınırlıdır (servis başına en fazla 30 MB), eskiyen kayıtlar otomatik silinir |
 
@@ -39,7 +41,7 @@ görüntüsü kaydedilmez.
 
 Yalnızca hizmet için zorunlu, **HttpOnly** ve **Secure** çerezler kullanılır: oturum yenileme
 çerezi (`gy_refresh`, en fazla 7 gün) ve misafir çerezi (`gy_guest`). Tarayıcının yerel
-deposunda yalnızca tema (açık/karanlık) ve okuma süresi tercihi tutulur. Reklam, analitik ya da üçüncü taraf
+deposunda yalnızca tema (açık/karanlık), ses, dil ve okuma süresi tercihleri tutulur. Reklam, analitik ya da üçüncü taraf
 çerezi yoktur.
 
 ## 5. Aktarım
@@ -58,6 +60,7 @@ bu hizmete **hiçbir kullanıcı verisi gönderilmez**.
   yedeklerden de çıkar.
 - Misafir verileri: son kullanımdan itibaren en fazla 1 yıl.
 - Hata bildirimleri: incelendikten sonra en fazla 1 yıl.
+- Masa üyeliği: masadan ayrılana, masa sahibi sizi çıkarana ya da hesabınız silinene kadar. Üyesi kalmayan masa silinir.
 
 ## 7. Haklarınız (KVKK m. 11)
 

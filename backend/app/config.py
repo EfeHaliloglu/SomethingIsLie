@@ -29,7 +29,14 @@ class Settings(BaseSettings):
     public_origin: str = "http://localhost:5173"
     telegram_bot_token: str | None = None
     telegram_chat_id: str | None = None
+    telegram_public_bot_token: str | None = None
+    bot_api_base: str = "http://api:8000"
+    bot_api_key: str | None = None
+    bot_state_path: str = "/data/bot-state.json"
     timezone: str = "Europe/Istanbul"
+    # Etkin içerik baskıları: yedek kontrolü ve haftalık üretim bunlar için çalışır.
+    # Örnek: EDITIONS='["tr","en"]'
+    editions: list[Literal["tr", "en"]] = Field(default=["tr"], min_length=1)
     rate_limit_enabled: bool = True
 
     @field_validator("jwt_keys")

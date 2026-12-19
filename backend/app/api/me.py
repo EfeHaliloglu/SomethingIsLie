@@ -41,7 +41,7 @@ async def get_me_stats(user: CurrentUserDep, session: SessionDep, now: NowDep) -
     stats = await session.get(UserStats, user.id)
     sub_rows = (
         await session.execute(
-            select(DailySet.publish_date, DailySet.number, Submission.score)
+            select(DailySet.lang, DailySet.publish_date, DailySet.number, Submission.score)
             .join(DailySet, DailySet.id == Submission.set_id)
             .where(Submission.user_id == user.id)
             .order_by(DailySet.publish_date.asc())
@@ -51,7 +51,7 @@ async def get_me_stats(user: CurrentUserDep, session: SessionDep, now: NowDep) -
         (row.publish_date for row in sub_rows), game_date(now)
     )
     history = [
-        HistoryItem(date=row.publish_date, number=row.number, score=row.score)
+        HistoryItem(lang=row.lang, date=row.publish_date, number=row.number, score=row.score)
         for row in sub_rows
         if row.score is not None
     ]

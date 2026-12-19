@@ -3,31 +3,22 @@
 	import { ensureIdentity, getSetsList } from '#lib/api/game.ts';
 	import type { ArchiveSetItem } from '#lib/api/types.ts';
 	import TopBar from '#lib/components/TopBar.svelte';
-	import { formatTrDate, t } from '#lib/i18n/index.ts';
-	import { onMount } from 'svelte';
+	import {
+		formatDate,
+		formatMonthYear,
+		getWeekdayShortLabels,
+		localeState,
+		t,
+		type Locale
+	} from '#lib/i18n/index.ts';
+	import { untrack } from 'svelte';
 
 	type LoadState = 'loading' | 'ready' | 'error';
-
-	const TR_MONTHS = [
-		'Ocak',
-		'Şubat',
-		'Mart',
-		'Nisan',
-		'Mayıs',
-		'Haziran',
-		'Temmuz',
-		'Ağustos',
-		'Eylül',
-		'Ekim',
-		'Kasım',
-		'Aralık'
-	];
-
-	const TR_WEEKDAYS = ['Pzt', 'Sal', 'Çar', 'Per', 'Cum', 'Cmt', 'Paz'];
 
 	let loadState = $state<LoadState>('loading');
 	let errorMessage = $state<string | null>(null);
 	let items = $state<ArchiveSetItem[]>([]);
+	let requestSeq = 0;
 
 	const now = new Date();
 	let viewYear = $state(now.getFullYear());
@@ -80,7 +71,8 @@
 		return cells;
 	});
 
-	const monthLabel = $derived(`${TR_MONTHS[viewMonth]} ${viewYear}`);
+	const monthLabel = $derived(formatMonthYear(viewYear, viewMonth));
+	const weekdays = $derived(getWeekdayShortLabels());
 
 	function shiftMonth(delta: number): void {
 		const next = new Date(Date.UTC(viewYear, viewMonth + delta, 1));
@@ -92,7 +84,8 @@
 		return item.revealed ? `/dosya/${item.date}` : '/';
 	}
 
-	async function loadArchive(): Promise<void> {
+	async function loadArchive(lang: Locale = localeState.locale): Promise<void> {
+		const seq = ++requestSeq;
 		loadState = 'loading';
 		errorMessage = null;
 		try {
@@ -101,14 +94,17 @@
 			} catch {
 				// Archive is publicly readable even if guest bootstrap fails
 			}
+			if (seq !== requestSeq) return;
 
 			const pageSize = 100;
-			const first = await getSetsList(pageSize, 0);
+			const first = await getSetsList(pageSize, 0, lang);
+			if (seq !== requestSeq) return;
 			const all: ArchiveSetItem[] = [...first.items];
 
 			// Fetch remaining pages if archive grows past 100 items
 			for (let offset = all.length; offset < first.total && offset < 400; offset += pageSize) {
-				const more = await getSetsList(pageSize, offset);
+				const more = await getSetsList(pageSize, offset, lang);
+				if (seq !== requestSeq) return;
 				if (more.items.length === 0) break;
 				all.push(...more.items);
 			}
@@ -123,13 +119,17 @@
 			}
 			loadState = 'ready';
 		} catch (err) {
+			if (seq !== requestSeq) return;
 			loadState = 'error';
 			errorMessage = err instanceof ApiError ? err.detail : t('archive.errorLoad');
 		}
 	}
 
-	onMount(() => {
-		void loadArchive();
+	$effect(() => {
+		const lang = localeState.locale;
+		untrack(() => {
+			void loadArchive(lang);
+		});
 	});
 </script>
 
@@ -189,7 +189,7 @@
 				</div>
 
 				<div class="cal-weekdays" aria-hidden="true">
-					{#each TR_WEEKDAYS as dayName (dayName)}
+					{#each weekdays as dayName (dayName)}
 						<span class="weekday-cell">{dayName}</span>
 					{/each}
 				</div>
@@ -207,8 +207,22 @@
 								class:is-unplayed={item.revealed && !item.played}
 								href={itemHref(item)}
 								aria-label={item.revealed
-									? `Dosya #${item.number}, ${formatTrDate(item.date)}${item.played && item.score !== null ? `, ${Math.round(item.score)} puan` : `, ${t('archive.unplayedLabel')}`}`
-									: `Dosya #${item.number}, ${formatTrDate(item.date)}, ${t('archive.todayTag')}`}
+									? item.played && item.score !== null
+										? t('archive.cardAriaRevealedScored', {
+												number: item.number,
+												date: formatDate(item.date),
+												score: Math.round(item.score)
+											})
+										: t('archive.cardAriaRevealedUnplayed', {
+												number: item.number,
+												date: formatDate(item.date),
+												status: item.played ? t('archive.playedLabel') : t('archive.unplayedLabel')
+											})
+									: t('archive.cardAriaToday', {
+											number: item.number,
+											date: formatDate(item.date),
+											tag: t('archive.todayTag')
+										})}
 							>
 								<span class="cal-day-num">{cell.day}</span>
 								<span class="cal-status">
@@ -256,7 +270,7 @@
 						<li>
 							<a class="list-row" href={itemHref(item)}>
 								<span class="row-num">#{item.number}</span>
-								<span class="row-date">{formatTrDate(item.date)}</span>
+								<span class="row-date">{formatDate(item.date)}</span>
 								<span class="row-status">
 									{#if !item.revealed}
 										<span class="pill-today">{t('archive.todayTag')}</span>

@@ -1,9 +1,10 @@
 """Haftalık içerik üretim hattı.
 
 Bir set için: konu seç → Vikipedi (sabit revizyon) → gerçek çıkar → alıntıyı kodla birebir
-doğrula → bir gerçeği bozarak yalan üret → beş kartı Türkçe ve aynı üslupta yaz → her kartı
-kendi alıntısıyla karşılaştır (doğrular desteklenmeli, yalan çelişmeli) → kör çözücü (fazla
-kolaysa yalanı yeniden üret) → taslak set. Onaylanmayan set yayınlanmaz.
+doğrula → bir gerçeği bozarak yalan üret → beş kartı baskının dilinde (tr/en) ve aynı
+üslupta yaz → her kartı kendi alıntısıyla karşılaştır (doğrular desteklenmeli, yalan
+çelişmeli) → kör çözücü (fazla kolaysa yalanı yeniden üret) → taslak set.
+Onaylanmayan set yayınlanmaz.
 """
 
 import random
@@ -13,15 +14,15 @@ from dataclasses import dataclass, field
 from datetime import UTC, date, datetime, timedelta
 from typing import Any, Protocol
 
-from sqlalchemy import select
+from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.content import prompts
 from app.content.topics import all_topics, is_forbidden
-from app.content.verify import join_quote, quote_in_source
+from app.content.verify import join_quote, normalize, quote_in_source, split_quote
 from app.game.calendar import game_date, utcnow
 from app.llm.provider import LLMError, LLMProvider
-from app.models import Card, DailySet, GenerationRun, SetStatus, Source
+from app.models import DEFAULT_EDITION, Card, DailySet, GenerationRun, SetStatus, Source
 
 CARD_MIN, CARD_MAX = 120, 190
 TRUE_TEXT_MAX = 240
@@ -31,6 +32,10 @@ TOO_EASY = 60  # kör çözücü yalana bu kadar ya da fazla güven verirse set 
 MAX_TOPIC_ATTEMPTS = 14
 MAX_LIE_ATTEMPTS = 3
 MAX_ARTICLE_CHARS = 120_000
+# Konu havuzu sınırlı (~200 madde, set başına 5 -> günde 5 madde): bekleme süresi havuz/5 = 40
+# günün altında olmalı, yoksa üretim tıkanır. Aynı gerçeğin tekrar etmemesi için kullanılmış
+# alıntılar her zaman elenir; havuz büyüdükçe bu süre uzatılabilir.
+TOPIC_REUSE_AFTER = timedelta(days=30)
 
 
 class ArticleLike(Protocol):
@@ -88,11 +93,43 @@ async def _llm(
     return result.data
 
 
-async def _used_titles(session: AsyncSession) -> set[str]:
-    return set((await session.scalars(select(Source.title))).all())
+async def _title_last_used(session: AsyncSession, lang: str) -> dict[str, date]:
+    """Bu baskıda kart kaynağı olmuş maddeler ve en son kullanıldıkları yayın tarihi."""
+    rows = await session.execute(
+        select(Source.title, func.max(DailySet.publish_date))
+        .join(Card, Card.source_id == Source.id)
+        .join(DailySet, DailySet.id == Card.set_id)
+        .where(DailySet.lang == lang)
+        .group_by(Source.title)
+    )
+    return {str(title): d for title, d in rows.all()}
 
 
-async def extract_facts(provider: LLMProvider, log: RunLog, article: ArticleLike) -> list[Fact]:
+async def _used_quote_pieces(session: AsyncSession, lang: str) -> set[str]:
+    """Bu baskıda kullanılmış alıntı parçaları (normalize). Aynı gerçek tekrar edilmez."""
+    quotes = await session.scalars(
+        select(Card.source_quote)
+        .join(DailySet, DailySet.id == Card.set_id)
+        .where(DailySet.lang == lang)
+    )
+    return {normalize(piece) for q in quotes.all() for piece in split_quote(q)}
+
+
+def _repeats_used_fact(pieces: list[str], used: set[str]) -> bool:
+    for piece in pieces:
+        needle = normalize(piece)
+        if any(needle in u or u in needle for u in used):
+            return True
+    return False
+
+
+async def extract_facts(
+    provider: LLMProvider,
+    log: RunLog,
+    article: ArticleLike,
+    lang: str = DEFAULT_EDITION,
+    used_quotes: set[str] | None = None,
+) -> list[Fact]:
     """LLM'in önerdiği gerçeklerden yalnızca alıntısı kaynakta birebir geçenleri döner."""
     data = await _llm(
         provider,
@@ -101,6 +138,7 @@ async def extract_facts(provider: LLMProvider, log: RunLog, article: ArticleLike
         "generation",
         prompts.render(
             "extract",
+            lang,
             max_facts=MAX_FACTS_PER_ARTICLE,
             title=article.title,
             text=article.text[:MAX_ARTICLE_CHARS],
@@ -116,6 +154,9 @@ async def extract_facts(provider: LLMProvider, log: RunLog, article: ArticleLike
             continue
         if not pieces or not quote_in_source(pieces, article.text):
             log.add("extract", "alıntı kaynakta birebir yok, atlandı", title=article.title)
+            continue
+        if used_quotes and _repeats_used_fact(pieces, used_quotes):
+            log.add("extract", "bu gerçek daha önce kullanıldı, atlandı", title=article.title)
             continue
         facts.append(
             Fact(
@@ -137,11 +178,26 @@ async def pick_facts(
     rng: random.Random,
     *,
     exclude: set[str],
+    lang: str = DEFAULT_EDITION,
+    as_of: date | None = None,
 ) -> list[Fact]:
-    """Farklı maddelerden ve mümkün olduğunca farklı kategorilerden beş gerçek seçer."""
-    used = await _used_titles(session) | exclude
-    pool = [(c, t) for c, t in all_topics() if t not in used]
-    rng.shuffle(pool)
+    """Farklı maddelerden ve mümkün olduğunca farklı kategorilerden beş gerçek seçer.
+
+    Önce bu baskıda hiç kullanılmamış maddeler denenir, sonra en az `TOPIC_REUSE_AFTER`
+    önce kullanılmış olanlar (ama daha önce kullanılmış bir alıntı yeniden seçilmez).
+    """
+    last_used = await _title_last_used(session, lang)
+    used_quotes = await _used_quote_pieces(session, lang)
+    cutoff = (as_of or game_date(utcnow())) - TOPIC_REUSE_AFTER
+    fresh = [(c, t) for c, t in all_topics() if t not in last_used and t not in exclude]
+    cooled = [
+        (c, t)
+        for c, t in all_topics()
+        if t in last_used and last_used[t] <= cutoff and t not in exclude
+    ]
+    rng.shuffle(fresh)
+    rng.shuffle(cooled)
+    pool = fresh + cooled
     # Önce her kategoriden en fazla bir madde; beşe ulaşılamazsa tekrar eden kategoriler.
     distinct: list[tuple[str, str]] = []
     rest: list[tuple[str, str]] = []
@@ -159,7 +215,9 @@ async def pick_facts(
             log.add("wiki", "madde yok ya da anlam ayrımı", title=title)
             continue
         facts = [
-            f for f in await extract_facts(provider, log, article) if f.surprise >= MIN_SURPRISE
+            f
+            for f in await extract_facts(provider, log, article, lang, used_quotes)
+            if f.surprise >= MIN_SURPRISE
         ]
         if not facts:
             log.add("extract", "uygun gerçek yok", title=title)
@@ -208,7 +266,11 @@ class DraftSet:
 
 
 async def build_draft(
-    provider: LLMProvider, log: RunLog, facts: list[Fact], rng: random.Random
+    provider: LLMProvider,
+    log: RunLog,
+    facts: list[Fact],
+    rng: random.Random,
+    lang: str = DEFAULT_EDITION,
 ) -> DraftSet:
     lie_pos = rng.randint(1, 5)
     target = facts[lie_pos - 1]
@@ -218,7 +280,7 @@ async def build_draft(
             log,
             "mutate",
             "generation",
-            prompts.render("mutate", claim=target.claim, quote=target.quote),
+            prompts.render("mutate", lang, claim=target.claim, quote=target.quote),
             prompts.MUTATE_SCHEMA,
         )
         lie_claim = str(mut["lie_claim"])
@@ -230,11 +292,11 @@ async def build_draft(
             log,
             "write_set",
             "generation",
-            prompts.render("write_set", cards=_cards_block(facts, lie_pos, lie_claim)),
+            prompts.render("write_set", lang, cards=_cards_block(facts, lie_pos, lie_claim)),
             prompts.WRITE_SET_SCHEMA,
         )
-        texts = {int(c["position"]): str(c["text_tr"]).strip() for c in written["cards"]}
-        true_text = str(written["true_text_tr"]).strip()
+        texts = {int(c["position"]): str(c["text"]).strip() for c in written["cards"]}
+        true_text = str(written["true_text"]).strip()
         if sorted(texts) != [1, 2, 3, 4, 5]:
             log.add("write_set", "beş kart dönmedi", attempt=attempt)
             continue
@@ -251,7 +313,7 @@ async def build_draft(
             log,
             "check",
             "generation",
-            prompts.render("check", cards=_check_block(texts, facts)),
+            prompts.render("check", lang, cards=_check_block(texts, facts)),
             prompts.CHECK_SCHEMA,
         )
         verdicts = {int(v["position"]): v["verdict"] for v in check["verdicts"]}
@@ -268,7 +330,9 @@ async def build_draft(
             log,
             "solve",
             "solver",
-            prompts.render("solve", cards="\n".join(f"[{p}] {texts[p]}" for p in range(1, 6))),
+            prompts.render(
+                "solve", lang, cards="\n".join(f"[{p}] {texts[p]}" for p in range(1, 6))
+            ),
             prompts.SOLVE_SCHEMA,
         )
         conf = _normalize_confidences(list(solve["confidences"]))
@@ -283,7 +347,7 @@ async def build_draft(
             texts=texts,
             true_text=true_text,
             mutation_type=str(mut["mutation_type"]),
-            why_plausible=str(mut["why_plausible_tr"]),
+            why_plausible=str(mut["why_plausible"]),
             difficulty=round(1 - lie_conf / 100, 2),
         )
     raise GenerationFailed("yalan kalite kontrollerinden geçemedi")
@@ -302,12 +366,12 @@ async def _source_row(session: AsyncSession, a: ArticleLike) -> Source:
     return row
 
 
-async def number_for_date(session: AsyncSession, d: date) -> int:
+async def number_for_date(session: AsyncSession, d: date, lang: str = DEFAULT_EDITION) -> int:
     """Set numarası yayın tarihinden türetilir: oyuncu "Dosya No."yu tarih sırasıyla görür."""
     anchor = (
         await session.execute(
             select(DailySet.number, DailySet.publish_date)
-            .where(DailySet.status != SetStatus.REJECTED.value)
+            .where(DailySet.lang == lang, DailySet.status != SetStatus.REJECTED.value)
             .order_by(DailySet.publish_date.asc())
             .limit(1)
         )
@@ -318,10 +382,15 @@ async def number_for_date(session: AsyncSession, d: date) -> int:
 
 
 async def save_draft(
-    session: AsyncSession, draft: DraftSet, publish_date: date, run_id: uuid.UUID | None
+    session: AsyncSession,
+    draft: DraftSet,
+    publish_date: date,
+    run_id: uuid.UUID | None,
+    lang: str = DEFAULT_EDITION,
 ) -> DailySet:
-    number = await number_for_date(session, publish_date)
+    number = await number_for_date(session, publish_date, lang)
     dset = DailySet(
+        lang=lang,
         number=number,
         publish_date=publish_date,
         status=SetStatus.DRAFT.value,
@@ -359,23 +428,36 @@ async def generate_set(
     log: RunLog,
     rng: random.Random,
     run_id: uuid.UUID | None = None,
+    lang: str = DEFAULT_EDITION,
 ) -> DailySet:
     exclude: set[str] = set()
-    facts = await pick_facts(session, provider, wiki, log, rng, exclude=exclude)
-    draft = await build_draft(provider, log, facts, rng)
-    dset = await save_draft(session, draft, publish_date, run_id)
-    log.add("save", "taslak set kaydedildi", date=publish_date.isoformat(), number=dset.number)
+    facts = await pick_facts(
+        session, provider, wiki, log, rng, exclude=exclude, lang=lang, as_of=publish_date
+    )
+    draft = await build_draft(provider, log, facts, rng, lang)
+    dset = await save_draft(session, draft, publish_date, run_id, lang)
+    log.add(
+        "save",
+        "taslak set kaydedildi",
+        lang=lang,
+        date=publish_date.isoformat(),
+        number=dset.number,
+    )
     return dset
 
 
-async def open_dates(session: AsyncSession, start: date, days: int) -> list[date]:
-    """Önümüzdeki günlerden reddedilmemiş seti olmayanlar."""
+async def open_dates(
+    session: AsyncSession, start: date, days: int, lang: str = DEFAULT_EDITION
+) -> list[date]:
+    """Önümüzdeki günlerden bu baskıda reddedilmemiş seti olmayanlar."""
     wanted = [start + timedelta(days=i) for i in range(days)]
     taken = set(
         (
             await session.scalars(
                 select(DailySet.publish_date).where(
-                    DailySet.publish_date.in_(wanted), DailySet.status != SetStatus.REJECTED.value
+                    DailySet.lang == lang,
+                    DailySet.publish_date.in_(wanted),
+                    DailySet.status != SetStatus.REJECTED.value,
                 )
             )
         ).all()
@@ -396,11 +478,14 @@ async def run_generation(
     log = RunLog()
     rng = rng or random.Random()  # noqa: S311 — kriptografik değil, konu/konum seçimi
     start = game_date(now or utcnow()) + timedelta(days=1)
-    dates = await open_dates(session, start, days)
+    lang = run.lang or DEFAULT_EDITION
+    dates = await open_dates(session, start, days, lang)
     created = failed = 0
     for d in dates:
         try:
-            await generate_set(session, provider, wiki, d, log=log, rng=rng, run_id=run.id)
+            await generate_set(
+                session, provider, wiki, d, log=log, rng=rng, run_id=run.id, lang=lang
+            )
             created += 1
         except (GenerationFailed, LLMError) as exc:
             await session.rollback()
@@ -419,9 +504,11 @@ async def run_generation(
     return run
 
 
-async def start_run(session: AsyncSession, *, trigger: str) -> GenerationRun:
+async def start_run(
+    session: AsyncSession, *, trigger: str, lang: str = DEFAULT_EDITION
+) -> GenerationRun:
     """`running` durumunda bir GenerationRun satırı açar ve commit eder."""
-    run = GenerationRun(status="running", trigger=trigger, log=[])
+    run = GenerationRun(status="running", trigger=trigger, lang=lang, log=[])
     session.add(run)
     await session.commit()
     await session.refresh(run)

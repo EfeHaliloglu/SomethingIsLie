@@ -23,12 +23,37 @@ MUTED = (104, 98, 90)
 RED = (190, 36, 36)
 
 
+TEXT = {
+    "tr": {
+        "brand": "GÜNÜN YALANI",
+        "file": "Dosya #{n}",
+        "points": "puan",
+        "grade": "· kalibrasyon {g}",
+        "question": "Biri yalan. Hangisi?",
+        "sealed": "MÜHÜRLENDİ",
+        "footer": "Beş ifade. Biri yalan. Her sabah yenisi.",
+        "date": "%d.%m.%Y",
+    },
+    "en": {
+        "brand": "LIE OF THE DAY",
+        "file": "File #{n}",
+        "points": "points",
+        "grade": "· calibration {g}",
+        "question": "One is a lie. Which?",
+        "sealed": "SEALED",
+        "footer": "Five statements. One lie. A new file every morning.",
+        "date": "%Y-%m-%d",
+    },
+}
+
+
 @dataclass(frozen=True)
 class ShareCard:
     number: int
     day: date
     score: float | None
     grade: str | None
+    lang: str = "tr"
 
 
 @lru_cache(maxsize=16)
@@ -72,15 +97,16 @@ def _stamp(text: str) -> Image.Image:
 
 
 def render(card: ShareCard) -> bytes:
+    t = TEXT.get(card.lang, TEXT["tr"])
     img = Image.new("RGB", (W, H), PAPER)
     draw = ImageDraw.Draw(img)
     _grid(draw)
     draw.rectangle([70, 70, W - 70, H - 70], fill=CARD, outline=(200, 192, 180), width=2)
     draw.rectangle([70, 70, 80, H - 70], fill=RED)
 
-    draw.text((120, 108), "GÜNÜN YALANI", font=_mono(28, bold=True), fill=MUTED)
-    draw.text((120, 150), f"Dosya #{card.number}", font=_serif(92, 700), fill=INK)
-    draw.text((124, 272), card.day.strftime("%d.%m.%Y"), font=_mono(30), fill=MUTED)
+    draw.text((120, 108), t["brand"], font=_mono(28, bold=True), fill=MUTED)
+    draw.text((120, 150), t["file"].format(n=card.number), font=_serif(92, 700), fill=INK)
+    draw.text((124, 272), card.day.strftime(t["date"]), font=_mono(30), fill=MUTED)
 
     if card.score is not None:
         big = _serif(150, 800)
@@ -88,18 +114,16 @@ def render(card: ShareCard) -> bytes:
         draw.text((116, 318), score, font=big, fill=RED)
         x = 116 + big.getlength(score) + 24
         label = _mono(36, bold=True)
-        draw.text((x, 432), "puan", font=label, fill=INK)
+        draw.text((x, 432), t["points"], font=label, fill=INK)
         if card.grade:
-            gx = x + label.getlength("puan ")
-            draw.text((gx, 432), f"· kalibrasyon {card.grade}", font=_mono(36), fill=INK)
+            gx = x + label.getlength(t["points"] + " ")
+            draw.text((gx, 432), t["grade"].format(g=card.grade), font=_mono(36), fill=INK)
     else:
-        draw.text((120, 380), "Biri yalan. Hangisi?", font=_serif(64, 600), fill=INK)
-        stamp = _stamp("MÜHÜRLENDİ")
+        draw.text((120, 380), t["question"], font=_serif(64, 600), fill=INK)
+        stamp = _stamp(t["sealed"])
         img.paste(stamp, (W - stamp.width - 110, 120), stamp)
 
-    draw.text(
-        (120, H - 116), "Beş ifade. Biri yalan. Her sabah yenisi.", font=_mono(24), fill=MUTED
-    )
+    draw.text((120, H - 116), t["footer"], font=_mono(24), fill=MUTED)
     out = io.BytesIO()
     img.save(out, format="PNG", optimize=True)
     return out.getvalue()

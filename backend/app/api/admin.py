@@ -42,6 +42,7 @@ def _report_out(report: CardReport, card: Card, dset: DailySet) -> ReportOut:
         reason=report.reason,
         created_at=report.created_at,
         set_date=dset.publish_date,
+        set_lang=dset.lang,
         set_number=dset.number,
         card_position=card.position,
         card_text=card.text,
@@ -55,16 +56,22 @@ async def list_admin_sets(
     status_filter: Annotated[SetStatus | None, Query(alias="status")] = None,
     limit: Annotated[int, Query(ge=1, le=200)] = 50,
     offset: Annotated[int, Query(ge=0)] = 0,
+    lang: Annotated[Literal["tr", "en"] | None, Query()] = None,
 ) -> AdminSetList:
     count_stmt = select(func.count()).select_from(DailySet)
     list_stmt = select(DailySet)
+    if lang is not None:
+        count_stmt = count_stmt.where(DailySet.lang == lang)
+        list_stmt = list_stmt.where(DailySet.lang == lang)
     if status_filter is not None:
         count_stmt = count_stmt.where(DailySet.status == status_filter.value)
         list_stmt = list_stmt.where(DailySet.status == status_filter.value)
 
     total = await session.scalar(count_stmt) or 0
     rows = await session.scalars(
-        list_stmt.order_by(DailySet.publish_date.asc()).limit(limit).offset(offset)
+        list_stmt.order_by(DailySet.publish_date.asc(), DailySet.lang.asc())
+        .limit(limit)
+        .offset(offset)
     )
     return AdminSetList(items=[AdminSetOut.model_validate(row) for row in rows], total=total)
 
@@ -139,7 +146,7 @@ async def patch_admin_set(
         await session.rollback()
         raise HTTPException(
             status.HTTP_409_CONFLICT,
-            detail="Bu tarih için başka bir etkin set var; önce onu reddedin",
+            detail="Bu baskıda bu tarih için başka bir etkin set var; önce onu reddedin",
         ) from None
     return AdminSetOut.model_validate(dset)
 
@@ -206,7 +213,7 @@ async def trigger_generation(
     )
     if running is not None:
         raise HTTPException(status.HTTP_409_CONFLICT, detail="Zaten süren bir üretim var")
-    run = await start_run(session, trigger="manual")
+    run = await start_run(session, trigger="manual", lang=req.lang)
     background_tasks.add_task(execute_run, run.id, req.days)
     return GenerateOut(run_id=run.id)
 

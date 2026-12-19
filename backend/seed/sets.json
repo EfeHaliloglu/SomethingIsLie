@@ -511,6 +511,524 @@
           "source_quote": "The vivid crimson stigma and styles (in industry jargon: 'threads') are collected and dried […] which require some 440,000 hand-picked saffron stigmas per kilogram"
         }
       ]
+    },
+    {
+      "lie_position": 3,
+      "cards": [
+        {
+          "position": 1,
+          "category": "doga",
+          "text": "Octopuses have three hearts: a main heart that circulates blood around the body and two gill hearts that pump it through the two gills.",
+          "is_lie": false,
+          "source": {
+            "lang": "en",
+            "title": "Octopus",
+            "oldid": 1391532670,
+            "url": "https://en.wikipedia.org/w/index.php?title=Octopus&oldid=1391532670"
+          },
+          "source_quote": "They have three hearts; a systemic or main heart that circulates blood around the body and two branchial or gill hearts that pump it through the two gills."
+        },
+        {
+          "position": 2,
+          "category": "uzay",
+          "text": "Venus takes 243 Earth days to spin once on its axis but only 224.7 Earth days to orbit the Sun, so a day on Venus lasts longer than its year.",
+          "is_lie": false,
+          "source": {
+            "lang": "en",
+            "title": "Venus",
+            "oldid": 1392270801,
+            "url": "https://en.wikipedia.org/w/index.php?title=Venus&oldid=1392270801"
+          },
+          "source_quote": "Therefore, Venusian sidereal day, 243 Earth days, lasts longer than a Venusian year, 224.7 Earth days."
+        },
+        {
+          "position": 3,
+          "category": "cografya",
+          "text": "Siberia's Lake Baikal is the world's largest freshwater lake by surface area, covering more ground than all of North America's Great Lakes combined.",
+          "is_lie": true,
+          "source": {
+            "lang": "en",
+            "title": "Lake Baikal",
+            "oldid": 1390521561,
+            "url": "https://en.wikipedia.org/w/index.php?title=Lake+Baikal&oldid=1390521561"
+          },
+          "source_quote": "At 31,722 km2 (12,248 sq mi) […] is the world's seventh-largest lake by surface area […] However, because it is also the deepest lake, with a maximum depth of 1,642 metres (5,387 feet), Lake Baikal is the world's largest freshwater lake by volume […] more than all of the North American Great Lakes combined.",
+          "mutation_type": "superlative",
+          "true_text": "Lake Baikal is only the seventh-largest lake by surface area. Its record is volume: as the deepest lake on Earth, it holds more fresh water than all the Great Lakes combined.",
+          "why_plausible": "Baikal really is the largest freshwater lake, but by volume. The Great Lakes comparison is also true for water volume; the lie only swaps the measure."
+        },
+        {
+          "position": 4,
+          "category": "icat",
+          "text": "Swiss engineer George de Mestral conceived the hook-and-loop fastener in 1941 after studying the burdock burs that kept sticking to his clothes and his dog's fur.",
+          "is_lie": false,
+          "source": {
+            "lang": "en",
+            "title": "Velcro",
+            "oldid": 1388529722,
+            "url": "https://en.wikipedia.org/w/index.php?title=Velcro&oldid=1388529722"
+          },
+          "source_quote": "The original hook-and-loop fastener was conceived in 1941 by Swiss engineer George de Mestral, which he named velcro. […] He took a close look at the burs of burdock that kept sticking to his clothes and his dog's fur."
+        },
+        {
+          "position": 5,
+          "category": "dil",
+          "text": "The word turquoise comes from Old French turquois, meaning 'Turkish', because the stone reached Europe through the Ottoman Empire, though it was mined in Iran.",
+          "is_lie": false,
+          "source": {
+            "lang": "en",
+            "title": "Turquoise",
+            "oldid": 1387534930,
+            "url": "https://en.wikipedia.org/w/index.php?title=Turquoise&oldid=1387534930"
+          },
+          "source_quote": "The word turquoise dates to the 16th century and is derived from the Old French turquois meaning \"Turkish\" because the mineral was first brought to Europe through the Ottoman Empire from the mines in the historical Khorasan province of Iran (Persia)."
+        }
+      ],
+      "lang": "en"
+    },
+    {
+      "lie_position": 1,
+      "cards": [
+        {
+          "position": 1,
+          "category": "doga",
+          "text": "A flamingo's pink colour comes from a bacterium living in its feathers. That is why chicks hatch greyish and only turn pink as the bacteria settle in.",
+          "is_lie": true,
+          "source": {
+            "lang": "en",
+            "title": "Flamingo",
+            "oldid": 1389202960,
+            "url": "https://en.wikipedia.org/w/index.php?title=Flamingo&oldid=1389202960"
+          },
+          "source_quote": "The pink or reddish colour of flamingos comes from carotenoids in their diet of animal and plant plankton. […] Captive flamingos are a notable exception; even if adequately nourished, they may turn a pale pink if they are not fed carotene at levels comparable to the wild.",
+          "mutation_type": "cause",
+          "true_text": "Flamingos get their pink or reddish colour from carotenoids in their diet of animal and plant plankton. Captive birds fed too little carotene can fade to a pale pink.",
+          "why_plausible": "Flamingo chicks really are grey at first and turn pink later; that true detail makes the invented bacterium explanation sound convincing."
+        },
+        {
+          "position": 2,
+          "category": "uzay",
+          "text": "Saturn is the only planet in the Solar System that is less dense than water, by about 30%, yet it is more than 95 times as massive as Earth.",
+          "is_lie": false,
+          "source": {
+            "lang": "en",
+            "title": "Saturn",
+            "oldid": 1391999557,
+            "url": "https://en.wikipedia.org/w/index.php?title=Saturn&oldid=1391999557"
+          },
+          "source_quote": "It has an eighth of the average density of Earth, but is over 95 times more massive. […] Saturn is the only planet of the Solar System that is less dense than water—about 30% less."
+        },
+        {
+          "position": 3,
+          "category": "tarih",
+          "text": "The Greek scholar Eratosthenes is the first known person to calculate the Earth's circumference, which he put at a total of roughly 250,000 stadia.",
+          "is_lie": false,
+          "source": {
+            "lang": "en",
+            "title": "Eratosthenes",
+            "oldid": 1391431258,
+            "url": "https://en.wikipedia.org/w/index.php?title=Eratosthenes&oldid=1391431258"
+          },
+          "source_quote": "He is best remembered as the first known person to calculate the Earth's circumference. […] Eratosthenes multiplied this number by 50 and arrived at a total of roughly 250,000 stadia for the Earth's circumference."
+        },
+        {
+          "position": 4,
+          "category": "cografya",
+          "text": "Chile's Atacama Desert is the driest nonpolar desert in the world and the second driest overall, behind a few spots in Antarctica's McMurdo Dry Valleys.",
+          "is_lie": false,
+          "source": {
+            "lang": "en",
+            "title": "Atacama Desert",
+            "oldid": 1392252768,
+            "url": "https://en.wikipedia.org/w/index.php?title=Atacama+Desert&oldid=1392252768"
+          },
+          "source_quote": "The Atacama Desert is the driest nonpolar desert in the world, and the second driest overall, behind some specific spots within the McMurdo Dry Valleys."
+        },
+        {
+          "position": 5,
+          "category": "icat",
+          "text": "Microwave heating was discovered by accident in 1945: at Raytheon, Percy Spencer noticed that a radar set he was working on had begun to melt a candy bar in his pocket.",
+          "is_lie": false,
+          "source": {
+            "lang": "en",
+            "title": "Microwave oven",
+            "oldid": 1391058871,
+            "url": "https://en.wikipedia.org/w/index.php?title=Microwave+oven&oldid=1391058871"
+          },
+          "source_quote": "In 1945, the heating effect of a high-power microwave beam was independently and accidentally discovered by Percy Spencer […] While employed at Raytheon, he noticed that microwaves from an active radar set he was working on started to melt a candy bar he had in his pocket."
+        }
+      ],
+      "lang": "en"
+    },
+    {
+      "lie_position": 4,
+      "cards": [
+        {
+          "position": 1,
+          "category": "doga",
+          "text": "Wombats leave cube-shaped droppings, a shape thought to make them stack and stop them rolling away. In 2019 the subject won the Ig Nobel Prize for Physics.",
+          "is_lie": false,
+          "source": {
+            "lang": "en",
+            "title": "Wombat",
+            "oldid": 1388163887,
+            "url": "https://en.wikipedia.org/w/index.php?title=Wombat&oldid=1388163887"
+          },
+          "source_quote": "Wombats leave distinctive cube-shaped faeces. […] it is believed that the cubic shape makes them more stackable and less likely to roll […] In 2019, the production of cube-shaped wombat feces was the subject of the Ig Nobel Prize for Physics"
+        },
+        {
+          "position": 2,
+          "category": "uzay",
+          "text": "Mercury is the closest planet to the Sun and the smallest in the Solar System. One trip around the Sun, a Mercury year, takes only 88 Earth days.",
+          "is_lie": false,
+          "source": {
+            "lang": "en",
+            "title": "Mercury (planet)",
+            "oldid": 1391609864,
+            "url": "https://en.wikipedia.org/w/index.php?title=Mercury+%28planet%29&oldid=1391609864"
+          },
+          "source_quote": "Mercury is the first planet from the Sun and the smallest in the Solar System. […] Mercury's sidereal year (88.0 Earth days)"
+        },
+        {
+          "position": 3,
+          "category": "sanat",
+          "text": "The Mona Lisa was stolen from the Louvre on 21 August 1911. The thief was Vincenzo Peruggia, a museum employee who had helped build the painting's glass case.",
+          "is_lie": false,
+          "source": {
+            "lang": "en",
+            "title": "Mona Lisa",
+            "oldid": 1391794247,
+            "url": "https://en.wikipedia.org/w/index.php?title=Mona+Lisa&oldid=1391794247"
+          },
+          "source_quote": "On 21 August 1911, the painting was stolen from the Louvre. […] The real culprit was Louvre employee Vincenzo Peruggia, who had helped construct the painting's glass case."
+        },
+        {
+          "position": 4,
+          "category": "doga",
+          "text": "The cheetah is the fastest land animal, reliably clocked at up to 130 km/h, and it can accelerate from 0 to 97 km/h in less than three seconds.",
+          "is_lie": true,
+          "source": {
+            "lang": "en",
+            "title": "Cheetah",
+            "oldid": 1391902714,
+            "url": "https://en.wikipedia.org/w/index.php?title=Cheetah&oldid=1391902714"
+          },
+          "source_quote": "The highest reliably reported running speed is 104 km/h (65 mph). […] A popular figure of 114 km/h (71 mph) has been discredited due to a faulty measurement method. […] But the cheetah has an exceptional acceleration, from 0 to 97 km/h (0 to 60 mph) in less than 3 seconds.",
+          "mutation_type": "number",
+          "true_text": "The cheetah is the fastest land animal, but its highest reliably reported speed is 104 km/h. The popular figure of 114 km/h comes from a faulty measurement.",
+          "why_plausible": "Inflated figures for the cheetah's top speed circulate widely, and the genuine acceleration detail on the card lends credibility to the false number."
+        },
+        {
+          "position": 5,
+          "category": "dil",
+          "text": "The English word coffee arrived in 1582 via Dutch koffie, which was borrowed from Ottoman Turkish kahve, itself taken from the Arabic qahwah.",
+          "is_lie": false,
+          "source": {
+            "lang": "en",
+            "title": "Coffee",
+            "oldid": 1392147729,
+            "url": "https://en.wikipedia.org/w/index.php?title=Coffee&oldid=1392147729"
+          },
+          "source_quote": "The word coffee entered the English language in 1582 via the Dutch koffie, borrowed from the Ottoman Turkish kahve (قهوه), borrowed from the Arabic qahwah (قَهْوَة)."
+        }
+      ],
+      "lang": "en"
+    },
+    {
+      "lie_position": 2,
+      "cards": [
+        {
+          "position": 1,
+          "category": "bilim",
+          "text": "Helium was first detected not on Earth but in the Sun: during a solar eclipse in 1868 it appeared as an unknown yellow line in the spectrum of sunlight.",
+          "is_lie": false,
+          "source": {
+            "lang": "en",
+            "title": "Helium",
+            "oldid": 1389311509,
+            "url": "https://en.wikipedia.org/w/index.php?title=Helium&oldid=1389311509"
+          },
+          "source_quote": "Helium was first detected as an unknown, yellow spectral line signature in sunlight during a solar eclipse in 1868"
+        },
+        {
+          "position": 2,
+          "category": "tarih",
+          "text": "Only about half of Piri Reis's 1513 world map survives. The fragment, drawn on gazelle-skin parchment, is kept at Topkapı Palace in Istanbul.",
+          "is_lie": true,
+          "source": {
+            "lang": "en",
+            "title": "Piri Reis map",
+            "oldid": 1388818988,
+            "url": "https://en.wikipedia.org/w/index.php?title=Piri+Reis+map&oldid=1388818988"
+          },
+          "source_quote": "Approximately one third of the map survives, housed in the Topkapı Palace in Istanbul. […] the map is the remaining western third of a world map drawn on gazelle-skin parchment",
+          "mutation_type": "number",
+          "true_text": "Only about a third of Piri Reis's 1513 map survives: the western third of a world map drawn on gazelle-skin parchment, now kept at Topkapı Palace in Istanbul.",
+          "why_plausible": "The date, the material and the location are all correct, and few people remember how much of the map was lost. Only 'a third' became 'half'."
+        },
+        {
+          "position": 3,
+          "category": "cografya",
+          "text": "Venezuela's Angel Falls is the world's tallest uninterrupted waterfall at 979 metres, and 807 metres of that height is a single unbroken plunge.",
+          "is_lie": false,
+          "source": {
+            "lang": "en",
+            "title": "Angel Falls",
+            "oldid": 1387378982,
+            "url": "https://en.wikipedia.org/w/index.php?title=Angel+Falls&oldid=1387378982"
+          },
+          "source_quote": "It is the world's tallest uninterrupted waterfall, with a height of 979 metres (3,212 ft), and a plunge of 807 m (2,648 ft)."
+        },
+        {
+          "position": 4,
+          "category": "doga",
+          "text": "Bats are the only mammals capable of sustained flight. So-called flying mammals such as flying squirrels and sugar gliders can actually only glide.",
+          "is_lie": false,
+          "source": {
+            "lang": "en",
+            "title": "Bat",
+            "oldid": 1391568706,
+            "url": "https://en.wikipedia.org/w/index.php?title=Bat&oldid=1391568706"
+          },
+          "source_quote": "Bats are the only mammals capable of sustained flight, as opposed to the gliding of flying squirrels, colugos and sugar gliders."
+        },
+        {
+          "position": 5,
+          "category": "tarih",
+          "text": "The Antikythera mechanism, a hand-powered Greek model of the Solar System built in the 2nd century BC and found in 1901, is the oldest known analogue computer.",
+          "is_lie": false,
+          "source": {
+            "lang": "en",
+            "title": "Antikythera mechanism",
+            "oldid": 1391705509,
+            "url": "https://en.wikipedia.org/w/index.php?title=Antikythera+mechanism&oldid=1391705509"
+          },
+          "source_quote": "is an ancient Greek hand-powered orrery (model of the Solar System) built in the 2nd century BC and discovered in 1901. […] It is the oldest known example of an analogue computer."
+        }
+      ],
+      "lang": "en"
+    },
+    {
+      "lie_position": 5,
+      "cards": [
+        {
+          "position": 1,
+          "category": "uzay",
+          "text": "Pluto was discovered in 1930 by Clyde Tombaugh. In 2006 the International Astronomical Union redefined the term planet, which left Pluto a dwarf planet.",
+          "is_lie": false,
+          "source": {
+            "lang": "en",
+            "title": "Pluto",
+            "oldid": 1391273064,
+            "url": "https://en.wikipedia.org/w/index.php?title=Pluto&oldid=1391273064"
+          },
+          "source_quote": "Pluto was discovered in 1930 by Clyde W. Tombaugh […] In 2006, the International Astronomical Union (IAU) formally redefined the term planet to exclude dwarf planets such as Pluto."
+        },
+        {
+          "position": 2,
+          "category": "doga",
+          "text": "Polar bears look white, but their skin is black. Their transparent guard hairs scatter light between the underfur and the skin, helping to keep them warm.",
+          "is_lie": false,
+          "source": {
+            "lang": "en",
+            "title": "Polar bear",
+            "oldid": 1385828693,
+            "url": "https://en.wikipedia.org/w/index.php?title=Polar+bear&oldid=1385828693"
+          },
+          "source_quote": "The polar bear is white or yellowish-furred with black skin and a thick layer of fat. […] The transparent guard hairs forward scatter ultraviolet light between the underfur and the skin, leading to a cycle of absorption and re-emission, keeping them warm."
+        },
+        {
+          "position": 3,
+          "category": "cografya",
+          "text": "The Derinkuyu underground city reaches a depth of about 85 metres and is large enough to have housed as many as 20,000 people with their livestock and food.",
+          "is_lie": false,
+          "source": {
+            "lang": "en",
+            "title": "Derinkuyu underground city",
+            "oldid": 1391562335,
+            "url": "https://en.wikipedia.org/w/index.php?title=Derinkuyu+underground+city&oldid=1391562335"
+          },
+          "source_quote": "extending to a depth of approximately 85 metres (280 ft) […] It is large enough to have housed as many as 20,000 people together with their livestock and food stores."
+        },
+        {
+          "position": 4,
+          "category": "tarih",
+          "text": "The Eiffel Tower overtook the Washington Monument as the world's tallest human-made structure, a title it held for 41 years until the Chrysler Building rose in 1930.",
+          "is_lie": false,
+          "source": {
+            "lang": "en",
+            "title": "Eiffel Tower",
+            "oldid": 1391636039,
+            "url": "https://en.wikipedia.org/w/index.php?title=Eiffel+Tower&oldid=1391636039"
+          },
+          "source_quote": "During its construction, the Eiffel Tower surpassed the Washington Monument to become by far the tallest human-made structure in the world, a title it held for 41 years until the Chrysler Building in New York City was finished in 1930."
+        },
+        {
+          "position": 5,
+          "category": "tarih",
+          "text": "The oldest known honey remains were found in Egypt, in jars inside a pharaoh's tomb. The honey, some 5,000 years old, had survived unspoiled.",
+          "is_lie": true,
+          "source": {
+            "lang": "en",
+            "title": "Honey",
+            "oldid": 1388886009,
+            "url": "https://en.wikipedia.org/w/index.php?title=Honey&oldid=1388886009"
+          },
+          "source_quote": "The oldest known honey remains were found in Georgia during the construction of the Baku–Tbilisi–Ceyhan pipeline: archaeologists found honey remains on the inner surface of clay vessels unearthed in an ancient tomb, dating back between 4,700 and 5,500 years. […] (However, no edible honey has been found in Egyptian tombs; all such cases have been proven to be other substances or only chemical traces.)",
+          "mutation_type": "place",
+          "true_text": "The oldest known honey remains were found in Georgia, in clay vessels from an ancient tomb, 4,700 to 5,500 years old. No edible honey has been found in Egyptian tombs.",
+          "why_plausible": "Unspoiled honey from a pharaoh's tomb is a very popular story, and honey really does keep for a long time; the lie fuses these two familiar ideas."
+        }
+      ],
+      "lang": "en"
+    },
+    {
+      "lie_position": 3,
+      "cards": [
+        {
+          "position": 1,
+          "category": "dil",
+          "text": "The word yogurt was borrowed from Ottoman Turkish yoğurt. Its root, yog, means 'to condense' and is related to yogur, which means 'to knead'.",
+          "is_lie": false,
+          "source": {
+            "lang": "en",
+            "title": "Yogurt",
+            "oldid": 1391272335,
+            "url": "https://en.wikipedia.org/w/index.php?title=Yogurt&oldid=1391272335"
+          },
+          "source_quote": "The word, yogurt (also yoghurt with variations), is derived from Ottoman Turkish for yugurt or yoğurt, having its root yog meaning \"to condense\" as related to yogur (to \"knead\")."
+        },
+        {
+          "position": 2,
+          "category": "doga",
+          "text": "Owls cannot move their eyes in their sockets, so they turn their heads instead, by as much as 270 degrees. They have 14 neck vertebrae; humans have only seven.",
+          "is_lie": false,
+          "source": {
+            "lang": "en",
+            "title": "Owl",
+            "oldid": 1392094336,
+            "url": "https://en.wikipedia.org/w/index.php?title=Owl&oldid=1392094336"
+          },
+          "source_quote": "they must rotate their entire heads to change the focus of their view because, like most birds, their eyes are fixed in their sockets. […] Owls can rotate their heads and necks as much as 270°. […] Owls have 14 neck vertebrae—humans have only seven"
+        },
+        {
+          "position": 3,
+          "category": "tarih",
+          "text": "The oldest structures at Göbekli Tepe were built around 5500 BC. Its T-shaped stone pillars are counted among the oldest known megaliths in the world.",
+          "is_lie": true,
+          "source": {
+            "lang": "en",
+            "title": "Göbekli Tepe",
+            "oldid": 1391549979,
+            "url": "https://en.wikipedia.org/w/index.php?title=G%C3%B6bekli+Tepe&oldid=1391549979"
+          },
+          "source_quote": "Radiocarbon dating shows that the earliest exposed structures at Göbekli Tepe were built between 9500 and 9000 BCE […] The pillars are the oldest known megaliths in the world.",
+          "mutation_type": "date",
+          "true_text": "The earliest structures at Göbekli Tepe date to between 9500 and 9000 BC, roughly 11,500 years ago. Its pillars are the oldest known megaliths in the world.",
+          "why_plausible": "5500 BC is still extremely old, older than the pyramids, and the genuine 'oldest megaliths' claim makes the date feel right as well."
+        },
+        {
+          "position": 4,
+          "category": "bilim",
+          "text": "The tiny 'seeds' on the outside of a strawberry are actually achenes: each one is a separate botanical fruit with a single seed inside it.",
+          "is_lie": false,
+          "source": {
+            "lang": "en",
+            "title": "Strawberry",
+            "oldid": 1390003095,
+            "url": "https://en.wikipedia.org/w/index.php?title=Strawberry&oldid=1390003095"
+          },
+          "source_quote": "Each apparent seed on the outside of the strawberry is actually an achene, a botanical fruit with a seed inside it."
+        },
+        {
+          "position": 5,
+          "category": "cografya",
+          "text": "The white terraces of Pamukkale are made of travertine, formed as calcium carbonate from mineral-rich hot spring water slowly crystallises into rock.",
+          "is_lie": false,
+          "source": {
+            "lang": "en",
+            "title": "Pamukkale",
+            "oldid": 1365738737,
+            "url": "https://en.wikipedia.org/w/index.php?title=Pamukkale&oldid=1365738737"
+          },
+          "source_quote": "Pamukkale's terraces are made of travertine, a sedimentary rock deposited by mineral water from the hot springs. […] Calcium carbonate is deposited by the water as a soft gel which eventually crystallizes into travertine."
+        }
+      ],
+      "lang": "en"
+    },
+    {
+      "lie_position": 2,
+      "cards": [
+        {
+          "position": 1,
+          "category": "doga",
+          "text": "The duck-billed platypus is an egg-laying mammal and one of the few venomous ones: the male has a spur on each hind foot that delivers an extremely painful venom.",
+          "is_lie": false,
+          "source": {
+            "lang": "en",
+            "title": "Platypus",
+            "oldid": 1385840908,
+            "url": "https://en.wikipedia.org/w/index.php?title=Platypus&oldid=1385840908"
+          },
+          "source_quote": "is a semiaquatic, egg-laying mammal endemic to eastern Australia, including Tasmania. […] It is one of the few species of venomous mammals, as the male platypus has a spur on each hind foot that delivers an extremely painful venom."
+        },
+        {
+          "position": 2,
+          "category": "uzay",
+          "text": "Halley's Comet is the only known short-period comet regularly visible to the naked eye from Earth, and it comes back around once every 56 years.",
+          "is_lie": true,
+          "source": {
+            "lang": "en",
+            "title": "Halley's Comet",
+            "oldid": 1392198218,
+            "url": "https://en.wikipedia.org/w/index.php?title=Halley%27s+Comet&oldid=1392198218"
+          },
+          "source_quote": "Halley's Comet is the only known short-period comet that is consistently visible to the naked eye from Earth, appearing roughly every 74–79 years.",
+          "mutation_type": "number",
+          "true_text": "Halley's Comet is the only known short-period comet consistently visible to the naked eye from Earth, and it returns roughly every 74 to 79 years.",
+          "why_plausible": "The first half of the card is entirely true, and few people remember the exact period. Seeing it once in a lifetime fits 56 years as well as 76."
+        },
+        {
+          "position": 3,
+          "category": "bilim",
+          "text": "Vanilla comes from an orchid: the seed pods of the genus Vanilla. All three major species grown today derive from one originally found in Mesoamerica.",
+          "is_lie": false,
+          "source": {
+            "lang": "en",
+            "title": "Vanilla",
+            "oldid": 1390659087,
+            "url": "https://en.wikipedia.org/w/index.php?title=Vanilla&oldid=1390659087"
+          },
+          "source_quote": "Vanilla is a spice derived from orchids of the genus Vanilla, primarily obtained from the seed pods […] Three major species of vanilla currently are grown globally, all derived from a species originally found in Mesoamerica"
+        },
+        {
+          "position": 4,
+          "category": "cografya",
+          "text": "Lake Van is the largest lake in Turkey. It is a salty soda lake, fed by many small streams that run down from the surrounding mountains.",
+          "is_lie": false,
+          "source": {
+            "lang": "en",
+            "title": "Lake Van",
+            "oldid": 1380993106,
+            "url": "https://en.wikipedia.org/w/index.php?title=Lake+Van&oldid=1380993106"
+          },
+          "source_quote": "is the largest lake in Turkey. […] It is a saline soda lake, receiving water from many small streams that descend from the surrounding mountains."
+        },
+        {
+          "position": 5,
+          "category": "bilim",
+          "text": "Saffron comes from the crimson stigmas of the Crocus sativus flower. A single kilogram of the spice takes some 440,000 stigmas, each one picked by hand.",
+          "is_lie": false,
+          "source": {
+            "lang": "en",
+            "title": "Saffron",
+            "oldid": 1392231480,
+            "url": "https://en.wikipedia.org/w/index.php?title=Saffron&oldid=1392231480"
+          },
+          "source_quote": "The vivid crimson stigma and styles (in industry jargon: 'threads') are collected and dried […] which require some 440,000 hand-picked saffron stigmas per kilogram"
+        }
+      ],
+      "lang": "en"
     }
   ]
 }

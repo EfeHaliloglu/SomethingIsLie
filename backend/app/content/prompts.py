@@ -5,9 +5,34 @@ from pathlib import Path
 from typing import Any
 
 PROMPTS_DIR = Path(__file__).resolve().parents[2] / "prompts"
-PROMPT_VERSION = "v1"
+# v2: baskı dili parametreli (tr/en), yanıt alanları dilden bağımsız adlandırıldı.
+PROMPT_VERSION = "v2"
 CATEGORIES = ["doga", "uzay", "bilim", "cografya", "tarih", "icat", "dil", "sanat"]
 MUTATIONS = ["number", "date", "place", "person", "superlative", "cause"]
+
+# Baskıya göre istemlere giren değerler. Kaynaklar her iki baskıda da İngilizce Vikipedi'dir;
+# yalnızca kartların, düzeltmenin ve açıklamaların yazıldığı dil değişir.
+EDITION_VALUES: dict[str, dict[str, str]] = {
+    "tr": {
+        "language": "Turkish",
+        "audience": "Turkish",
+        "style_rules": (
+            '- no hedging words like "sanılanın aksine" or "ilginç bir şekilde";\n'
+            "- natural Turkish, Turkish number formatting (1.642 metre, 224,7 gün), "
+            "Turkish names for places when they exist."
+        ),
+    },
+    "en": {
+        "language": "English",
+        "audience": "international English-speaking",
+        "style_rules": (
+            '- no hedging words like "contrary to popular belief" or "interestingly";\n'
+            "- plain international English (no regional slang), standard number formatting "
+            "(1,642 metres, 224.7 days), the common English names of places, metric units "
+            "first."
+        ),
+    },
+}
 
 
 @lru_cache
@@ -15,8 +40,9 @@ def load(name: str, version: str = PROMPT_VERSION) -> str:
     return (PROMPTS_DIR / version / f"{name}.md").read_text(encoding="utf-8")
 
 
-def render(name: str, **values: Any) -> str:
-    return load(name).format(**values)
+def render(name: str, lang: str = "tr", **values: Any) -> str:
+    """İstemi baskının dil değerleriyle doldurur (istem kullanmıyorsa yok sayılır)."""
+    return load(name).format(**EDITION_VALUES[lang], **values)
 
 
 def _obj(properties: dict[str, Any]) -> dict[str, Any]:
@@ -49,7 +75,7 @@ MUTATE_SCHEMA = _obj(
     {
         "lie_claim": {"type": "string"},
         "mutation_type": {"type": "string", "enum": MUTATIONS},
-        "why_plausible_tr": {"type": "string"},
+        "why_plausible": {"type": "string"},
     }
 )
 
@@ -57,9 +83,9 @@ WRITE_SET_SCHEMA = _obj(
     {
         "cards": {
             "type": "array",
-            "items": _obj({"position": {"type": "integer"}, "text_tr": {"type": "string"}}),
+            "items": _obj({"position": {"type": "integer"}, "text": {"type": "string"}}),
         },
-        "true_text_tr": {"type": "string"},
+        "true_text": {"type": "string"},
     }
 )
 

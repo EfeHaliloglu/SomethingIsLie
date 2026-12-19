@@ -43,14 +43,16 @@ async def job_purge() -> None:
 
 
 async def job_weekly_generation() -> None:
+    """Etkin her baskı için sırayla (aynı anda tek üretim) önümüzdeki 7 günü üretir."""
     settings = get_settings()
-    async with get_sessionmaker()() as session:
-        run = await start_run(session, trigger="schedule")
-    await execute_run(run.id, 7)
-    async with get_sessionmaker()() as session:
-        done = await session.get(GenerationRun, run.id)
-        if done is not None:
-            await report_failed_run(settings, done)
+    for lang in settings.editions:
+        async with get_sessionmaker()() as session:
+            run = await start_run(session, trigger="schedule", lang=lang)
+        await execute_run(run.id, 7)
+        async with get_sessionmaker()() as session:
+            done = await session.get(GenerationRun, run.id)
+            if done is not None:
+                await report_failed_run(settings, done)
 
 
 def build_scheduler() -> AsyncIOScheduler:
@@ -72,6 +74,9 @@ def build_scheduler() -> AsyncIOScheduler:
 
 async def main() -> None:
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s %(message)s")
+    # httpx INFO logu istek URL'sini yazar; Telegram uyarı URL'si bot token'ını içerir.
+    logging.getLogger("httpx").setLevel(logging.WARNING)
+    logging.getLogger("httpcore").setLevel(logging.WARNING)
     get_settings()  # eksik ayar varsa hemen düşsün
     sched = build_scheduler()
     sched.start()

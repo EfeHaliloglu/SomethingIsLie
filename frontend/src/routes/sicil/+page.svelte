@@ -12,10 +12,10 @@
 	import { ApiError, hasAccessToken, refresh } from '#lib/api/client.ts';
 	import type { MeStats, User } from '#lib/api/types.ts';
 	import TopBar from '#lib/components/TopBar.svelte';
-	import { formatTrDate, t } from '#lib/i18n/index.ts';
+	import { formatDate, formatPercent, localeState, t } from '#lib/i18n/index.ts';
 	import CalibrationCurve from '#lib/instruments/CalibrationCurve.svelte';
 	import Stamp from '#lib/instruments/Stamp.svelte';
-	import { onMount } from 'svelte';
+	import { untrack } from 'svelte';
 
 	type LoadState = 'loading' | 'ready' | 'error';
 
@@ -25,6 +25,7 @@
 	let errorMessage = $state<string | null>(null);
 	let user = $state<User | null>(null);
 	let stats = $state<MeStats | null>(null);
+	let requestSeq = 0;
 
 	// Settings state
 	let polygraphBusy = $state(false);
@@ -81,12 +82,14 @@
 	const recentHistory = $derived(stats ? stats.history.slice().reverse() : []);
 
 	async function loadSicil(): Promise<void> {
+		const seq = ++requestSeq;
 		loadState = 'loading';
 		errorMessage = null;
 
 		try {
 			if (!hasAccessToken()) {
 				const session = await refresh();
+				if (seq !== requestSeq) return;
 				if (!session) {
 					await goto('/giris?next=/sicil', { replace: true });
 					return;
@@ -94,10 +97,12 @@
 			}
 
 			const [meData, statsData] = await Promise.all([fetchMe(), fetchMeStats()]);
+			if (seq !== requestSeq) return;
 			user = meData;
 			stats = statsData;
 			loadState = 'ready';
 		} catch (err) {
+			if (seq !== requestSeq) return;
 			if (err instanceof ApiError && err.status === 401) {
 				await goto('/giris?next=/sicil', { replaceState: true });
 				return;
@@ -161,11 +166,22 @@
 		}
 	}
 
-	onMount(() => {
-		if (currentUser.value) {
-			user = currentUser.value;
+	function historyHref(date: string, lang: string | undefined): string {
+		const edition = lang === 'en' ? 'en' : 'tr';
+		if (edition !== localeState.locale) {
+			return `/dosya/${date}?lang=${edition}`;
 		}
-		void loadSicil();
+		return `/dosya/${date}`;
+	}
+
+	$effect(() => {
+		void localeState.locale;
+		untrack(() => {
+			if (currentUser.value) {
+				user = currentUser.value;
+			}
+			void loadSicil();
+		});
 	});
 </script>
 
@@ -206,8 +222,12 @@
 								<span class="kicker">{t('sicil.folderTab')}</span>
 								<h1 id="sicil-username" class="username-title">{user.username}</h1>
 								<p class="member-since">
-									{t('sicil.memberSince', { date: formatTrDate(user.created_at) })}
+									{t('sicil.memberSince', { date: formatDate(user.created_at) })}
 								</p>
+								<a class="tables-link" href="/masa">
+									<span>{t('sicil.tablesLink')}</span>
+									<span aria-hidden="true">→</span>
+								</a>
 							</div>
 
 							<div class="grade-block" aria-label={t('sicil.gradeHeading')}>
@@ -312,7 +332,7 @@
 										</div>
 										<span class="mutation-val">
 											{#if row.played > 0}
-												%{row.rate} ({row.fooled}/{row.played})
+												{formatPercent(row.rate ?? 0)} ({row.fooled}/{row.played})
 											{:else}
 												—
 											{/if}
@@ -329,11 +349,12 @@
 								<p class="muted-note">{t('sicil.historyEmpty')}</p>
 							{:else}
 								<ul class="history-list">
-									{#each recentHistory as item (item.date)}
+									{#each recentHistory as item (`${item.date}:${item.lang ?? 'tr'}`)}
 										<li class="history-row">
-											<a class="history-link" href="/dosya/{item.date}">
+											<a class="history-link" href={historyHref(item.date, item.lang)}>
 												<span class="history-num">#{item.number}</span>
-												<span class="history-date">{formatTrDate(item.date)}</span>
+												<span class="history-lang">{(item.lang ?? 'tr').toUpperCase()}</span>
+												<span class="history-date">{formatDate(item.date)}</span>
 												<span class="history-score">
 													{t('sicil.historyScore', { score: Math.round(item.score) })}
 												</span>
@@ -566,6 +587,31 @@
 		color: var(--ink-muted);
 	}
 
+	.tables-link {
+		display: inline-flex;
+		align-items: center;
+		gap: 6px;
+		margin-top: var(--space-3);
+		padding: 5px 11px;
+		border: 1px solid var(--blue);
+		border-radius: var(--radius);
+		background: color-mix(in srgb, var(--blue) 8%, var(--paper));
+		font-family: var(--font-mono);
+		font-size: 0.74rem;
+		font-weight: 600;
+		letter-spacing: 0.04em;
+		color: var(--blue);
+		text-decoration: none;
+		transition:
+			background-color 140ms ease,
+			color 140ms ease;
+	}
+
+	.tables-link:hover {
+		background: var(--blue);
+		color: var(--on-blue);
+	}
+
 	.grade-block {
 		display: flex;
 		flex-direction: column;
@@ -757,7 +803,7 @@
 
 	.history-link {
 		display: grid;
-		grid-template-columns: 3.4rem 1fr auto;
+		grid-template-columns: 3.4rem auto 1fr auto;
 		align-items: center;
 		gap: var(--space-2);
 		padding: 8px 12px;
@@ -768,6 +814,18 @@
 		color: var(--ink);
 		font-family: var(--font-mono);
 		font-size: 0.8rem;
+	}
+
+	.history-lang {
+		display: inline-block;
+		padding: 1px 5px;
+		border: 1px solid var(--border-strong);
+		border-radius: var(--radius);
+		background: var(--paper-recessed);
+		font-size: 0.65rem;
+		font-weight: 700;
+		letter-spacing: 0.06em;
+		color: var(--ink-muted);
 	}
 
 	.history-link:hover {

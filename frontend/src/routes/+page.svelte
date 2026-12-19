@@ -7,12 +7,12 @@
 	import ShareButton from '#lib/components/ShareButton.svelte';
 	import TopBar from '#lib/components/TopBar.svelte';
 	import WitnessCard from '#lib/components/WitnessCard.svelte';
-	import { formatTrDate, previousIsoDate, t } from '#lib/i18n/index.ts';
+	import { formatDate, localeState, previousIsoDate, t, type Locale } from '#lib/i18n/index.ts';
 	import InkWell from '#lib/instruments/InkWell.svelte';
 	import Needle from '#lib/instruments/Needle.svelte';
 	import Stamp from '#lib/instruments/Stamp.svelte';
 	import { polygraphPref, setGuestPolygraphOptIn } from '#lib/polygraph.svelte.ts';
-	import { onMount } from 'svelte';
+	import { onMount, untrack } from 'svelte';
 
 	type LoadState = 'loading' | 'ready' | 'not_found' | 'error';
 
@@ -47,11 +47,12 @@
 	let sealedBannerEl = $state<HTMLDivElement | undefined>(undefined);
 	let needleRef = $state<{ traces: () => number[][] } | undefined>(undefined);
 	const cardWrappers: Array<HTMLDivElement | null> = [null, null, null, null, null];
+	let requestSeq = 0;
 
 	const sealed = $derived(submission !== null);
 	const remaining = $derived(100 - confidences.reduce((sum, n) => sum + n, 0));
 	const activeCard = $derived(pouringCard ?? focusedCard ?? hoveredCard ?? visibleCenterCard);
-	const formattedDate = $derived(todaySet ? formatTrDate(todaySet.date) : '');
+	const formattedDate = $derived(todaySet ? formatDate(todaySet.date) : '');
 	const displayDwellMs = $derived(submission?.dwell_ms ?? null);
 	const isGuest = $derived(currentUser.value === null);
 	const polygraphEnabled = $derived(
@@ -94,13 +95,22 @@
 		return t('today.countdown', { time: `${hh}:${mm}:${ss}` });
 	}
 
-	async function loadToday(): Promise<void> {
+	async function loadToday(lang: Locale = localeState.locale): Promise<void> {
+		const seq = ++requestSeq;
 		loadState = 'loading';
 		errorMessage = null;
 		actionError = null;
+		freshlySealed = false;
+		sealedTraces = [[], [], [], [], []];
+		pouringCard = null;
+		focusedCard = null;
+		hoveredCard = null;
+		yesterdayHref = null;
 		try {
 			await ensureIdentity();
-			const data = await getToday();
+			if (seq !== requestSeq) return;
+			const data = await getToday(lang);
+			if (seq !== requestSeq) return;
 			todaySet = data;
 			submission = data.submission;
 			if (data.submission) {
@@ -116,20 +126,24 @@
 			// Check if yesterday's revealed dossier exists (date - 1 day)
 			const prevDate = previousIsoDate(data.date);
 			if (prevDate) {
-				void getSetsList(5, 0)
+				void getSetsList(5, 0, lang)
 					.then((list) => {
+						if (seq !== requestSeq) return;
 						const hasYesterday = list.items.some(
 							(item) => item.date === prevDate && item.revealed
 						);
 						yesterdayHref = hasYesterday ? `/dosya/${prevDate}` : null;
 					})
 					.catch(() => {
-						yesterdayHref = null;
+						if (seq === requestSeq) {
+							yesterdayHref = null;
+						}
 					});
 			} else {
 				yesterdayHref = null;
 			}
 		} catch (err) {
+			if (seq !== requestSeq) return;
 			if (err instanceof ApiError && err.status === 404) {
 				loadState = 'not_found';
 				return;
@@ -182,8 +196,10 @@
 			: undefined;
 		const traceSnapshot = needleRef ? needleRef.traces() : [[], [], [], [], []];
 
+		const lang = localeState.locale;
 		try {
-			const result = await seal(confidences, dwellSnapshot);
+			const result = await seal(confidences, dwellSnapshot, lang);
+			if (localeState.locale !== lang) return;
 			submission = result;
 			confidences = result.confidences.slice(0, 5);
 			sealedTraces = traceSnapshot;
@@ -221,9 +237,14 @@
 		};
 	}
 
-	onMount(() => {
-		void loadToday();
+	$effect(() => {
+		const lang = localeState.locale;
+		untrack(() => {
+			void loadToday(lang);
+		});
+	});
 
+	onMount(() => {
 		const onVisibility = () => {
 			if (document.visibilityState === 'hidden') {
 				flushDwell();
@@ -375,7 +396,7 @@
 			{/if}
 
 			<ol class="cards-stack">
-				{#each todaySet.cards as card, idx (card.position)}
+				{#each todaySet.cards as card, idx (`${todaySet.lang}:${todaySet.date}:${card.position}`)}
 					<li class="card-slot">
 						<div use:registerCardWrapper={idx}>
 							<WitnessCard
