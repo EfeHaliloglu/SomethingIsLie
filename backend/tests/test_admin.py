@@ -417,7 +417,7 @@ async def test_generate_and_runs_endpoints(
 
     # İkinci koşuyu daha yeni zamanla ekle ve sıralamayı kontrol et
     second = GenerationRun(
-        started_at=datetime(2026, 12, 19, 12, 0, tzinfo=UTC),
+        started_at=datetime.now(UTC) + timedelta(hours=1),
         status="succeeded",
         trigger="scheduled",
         sets_created=7,
