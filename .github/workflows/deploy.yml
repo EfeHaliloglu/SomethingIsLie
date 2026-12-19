@@ -90,17 +90,19 @@ jobs:
           USER: ${{ secrets.DEPLOY_USER }}
           TAG: ${{ needs.images.outputs.tag }}
         run: |
-          ssh -i ~/.ssh/id_deploy -o StrictHostKeyChecking=yes "$USER@$HOST" bash -s -- "$TAG" <<'REMOTE'
+          ssh -i ~/.ssh/id_deploy -o StrictHostKeyChecking=yes "$USER@$HOST" bash -s -- "$TAG" <<'REMOTE' |
+            tee /dev/stderr | grep "Sağlık kontrolü geçti" >/dev/null
           set -euo pipefail
           cd /opt/gunun-yalani
           export IMAGE_TAG="$1"
           docker compose pull api scheduler web
-          docker compose run --rm --no-deps api alembic upgrade head
+          # </dev/null: betik stdin'den (heredoc) okunuyor; docker komutları onu yutmasın.
+          docker compose run --rm --no-deps -T api alembic upgrade head </dev/null
           docker compose up -d --remove-orphans
           sed -i "s/^IMAGE_TAG=.*/IMAGE_TAG=$IMAGE_TAG/" .env || true
           docker image prune -f > /dev/null
           for i in $(seq 1 30); do
-            if docker compose exec -T api python -c "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/api/v1/health', timeout=3)"; then
+            if docker compose exec -T api python -c "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/api/v1/health', timeout=3)" </dev/null; then
               echo "Sağlık kontrolü geçti ($IMAGE_TAG)"; exit 0
             fi
             sleep 2
