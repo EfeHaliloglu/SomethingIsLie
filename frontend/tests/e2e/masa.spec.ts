@@ -35,7 +35,9 @@ test.describe('F7c — Masa arayüzü ve KVKK eşitleme', () => {
 			timeout: 15_000
 		});
 		await expect(page.getByText(/Telegram sohbet kimliği/)).toBeVisible();
-		await expect(page.getByText('tema (açık/karanlık), ses ve okuma süresi tercihleri')).toBeVisible();
+		await expect(
+			page.getByText('tema (açık/karanlık), ses, dil ve okuma süresi tercihleri')
+		).toBeVisible();
 		await expect(page.getByText(/Üyesi kalmayan masa silinir\./)).toBeVisible();
 
 		expect(pageErrors).toEqual([]);
@@ -51,10 +53,12 @@ test.describe('F7c — Masa arayüzü ve KVKK eşitleme', () => {
 		const tableName = `Sabah Masası ${ts.slice(-4)}`;
 
 		const contextA = await browser.newContext({
+			locale: 'tr-TR',
 			permissions: ['clipboard-read', 'clipboard-write'],
 			viewport: { width: 1280, height: 900 }
 		});
 		const contextB = await browser.newContext({
+			locale: 'tr-TR',
 			viewport: { width: 1280, height: 900 }
 		});
 

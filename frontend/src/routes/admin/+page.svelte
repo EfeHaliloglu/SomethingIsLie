@@ -21,10 +21,11 @@
 	} from '#lib/api/types.ts';
 	import {
 		formatCategory,
+		formatDate,
+		formatDateTime,
 		formatMutationType,
-		formatTrDate,
-		formatTrDateTime,
-		t
+		t,
+		type Locale
 	} from '#lib/i18n/index.ts';
 	import { themeState, toggleTheme } from '#lib/theme.svelte.ts';
 	import { onDestroy, onMount } from 'svelte';
@@ -48,6 +49,7 @@
 
 	// Sets (Taslaklar) state
 	let setsFilter = $state<string>('draft');
+	let setsLangFilter = $state<string>('');
 	let sets = $state<AdminSet[]>([]);
 	let setsTotal = $state(0);
 	let setsLoading = $state(false);
@@ -73,6 +75,7 @@
 
 	// Generation runs state
 	let generateDays = $state(7);
+	let generateLang = $state<Locale>('tr');
 	let generating = $state(false);
 	let generateNotice = $state<string | null>(null);
 	let generateError = $state<string | null>(null);
@@ -138,6 +141,7 @@
 		try {
 			const res = await listAdminSets({
 				status: setsFilter || undefined,
+				lang: setsLangFilter || undefined,
 				limit: 50,
 				offset: 0
 			});
@@ -328,7 +332,7 @@
 		generateError = null;
 		try {
 			const days = Math.max(1, Math.min(14, Math.round(generateDays)));
-			const res = await triggerGenerate(days);
+			const res = await triggerGenerate(days, generateLang);
 			generateNotice = t('admin.runs.startedNotice', { id: res.run_id.slice(0, 8) });
 			await loadRuns();
 		} catch (err) {
@@ -556,6 +560,7 @@
 									<table class="data-table">
 										<thead>
 											<tr>
+												<th>{t('admin.overview.runLang')}</th>
 												<th>{t('admin.overview.runStatus')}</th>
 												<th>{t('admin.overview.runTrigger')}</th>
 												<th>{t('admin.overview.runStarted')}</th>
@@ -566,10 +571,13 @@
 										</thead>
 										<tbody>
 											<tr>
+												<td class="mono">
+													<span class="mini-pill">{(overview.last_run.lang ?? 'tr').toUpperCase()}</span>
+												</td>
 												<td class="mono">{overview.last_run.status}</td>
 												<td class="mono">{overview.last_run.trigger}</td>
-												<td class="mono">{formatTrDateTime(overview.last_run.started_at)}</td>
-												<td class="mono">{formatTrDateTime(overview.last_run.finished_at)}</td>
+												<td class="mono">{formatDateTime(overview.last_run.started_at)}</td>
+												<td class="mono">{formatDateTime(overview.last_run.finished_at)}</td>
 												<td class="mono">{overview.last_run.sets_created}</td>
 												<td class="mono">
 													{overview.last_run.tokens_in} / {overview.last_run.tokens_out}
@@ -592,6 +600,20 @@
 						</h1>
 
 						<div class="filter-row">
+							<label class="field-label inline-label" for="sets-lang-filter">
+								{t('admin.sets.filterLang')}
+							</label>
+							<select
+								id="sets-lang-filter"
+								class="select-input"
+								bind:value={setsLangFilter}
+								onchange={() => void loadSets()}
+							>
+								<option value="">{t('admin.sets.allLangs')}</option>
+								<option value="tr">TR</option>
+								<option value="en">EN</option>
+							</select>
+
 							<label class="field-label inline-label" for="sets-status-filter">
 								{t('admin.sets.filterStatus')}
 							</label>
@@ -631,8 +653,9 @@
 								<article class="set-panel">
 									<header class="set-panel-header">
 										<div class="set-meta">
+											<span class="mini-pill">{(setItem.lang ?? 'tr').toUpperCase()}</span>
 											<strong class="mono">
-												#{setItem.number} · {formatTrDate(setItem.publish_date)}
+												#{setItem.number} · {formatDate(setItem.publish_date)}
 											</strong>
 											<span class="status-pill">{statusLabel(setItem.status)}</span>
 											{#if setItem.difficulty !== null}
@@ -642,7 +665,7 @@
 											{/if}
 											{#if setItem.approved_at}
 												<span class="meta-item">
-													{t('admin.sets.approvedAt')}: {formatTrDateTime(setItem.approved_at)}
+													{t('admin.sets.approvedAt')}: {formatDateTime(setItem.approved_at)}
 												</span>
 											{/if}
 										</div>
@@ -885,7 +908,8 @@
 									{#each reports as rep (rep.id)}
 										<tr>
 											<td class="mono nowrap">
-												#{rep.set_number} · {formatTrDate(rep.set_date)}
+												<span class="mini-pill">{(rep.set_lang ?? 'tr').toUpperCase()}</span>
+												#{rep.set_number} · {formatDate(rep.set_date)}
 											</td>
 											<td>
 												<div class="rep-card-head">
@@ -897,7 +921,7 @@
 												<p class="rep-card-text">{rep.card_text}</p>
 											</td>
 											<td class="rep-reason">{rep.reason}</td>
-											<td class="mono nowrap">{formatTrDateTime(rep.created_at)}</td>
+											<td class="mono nowrap">{formatDateTime(rep.created_at)}</td>
 											{#if reportFilter === 'open'}
 												<td class="rep-actions-cell">
 													<label class="sr-only" for="note-{rep.id}">
@@ -959,6 +983,19 @@
 					</div>
 
 					<form class="generate-form" onsubmit={(e) => void handleGenerate(e)}>
+						<label class="field-label inline-label" for="gen-lang">
+							{t('admin.runs.langLabel')}
+						</label>
+						<select
+							id="gen-lang"
+							class="select-input"
+							bind:value={generateLang}
+							disabled={generating}
+						>
+							<option value="tr">TR</option>
+							<option value="en">EN</option>
+						</select>
+
 						<label class="field-label inline-label" for="gen-days">
 							{t('admin.runs.daysLabel')}
 						</label>
@@ -997,6 +1034,7 @@
 							<table class="data-table">
 								<thead>
 									<tr>
+										<th>{t('admin.overview.runLang')}</th>
 										<th>{t('admin.overview.runStarted')}</th>
 										<th>{t('admin.overview.runFinished')}</th>
 										<th>{t('admin.overview.runStatus')}</th>
@@ -1009,8 +1047,11 @@
 								<tbody>
 									{#each runs as run (run.id)}
 										<tr>
-											<td class="mono nowrap">{formatTrDateTime(run.started_at)}</td>
-											<td class="mono nowrap">{formatTrDateTime(run.finished_at)}</td>
+											<td class="mono">
+												<span class="mini-pill">{(run.lang ?? 'tr').toUpperCase()}</span>
+											</td>
+											<td class="mono nowrap">{formatDateTime(run.started_at)}</td>
+											<td class="mono nowrap">{formatDateTime(run.finished_at)}</td>
 											<td class="mono">{run.status}</td>
 											<td class="mono">{run.trigger}</td>
 											<td class="mono">{run.sets_created}</td>

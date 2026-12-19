@@ -1,6 +1,8 @@
 <script lang="ts">
 	import TopBar from '#lib/components/TopBar.svelte';
-	import { t } from '#lib/i18n/index.ts';
+	import { localeState, t } from '#lib/i18n/index.ts';
+
+	const isEnglish = $derived(localeState.locale === 'en');
 </script>
 
 <svelte:head>
@@ -12,6 +14,21 @@
 
 	<main class="desk">
 		<article class="prose-sheet">
+			{#if isEnglish}
+				<aside class="en-summary" aria-labelledby="kvkk-en-summary">
+					<h2 id="kvkk-en-summary" class="en-summary-title">{t('kvkk.enNoticeTitle')}</h2>
+					<p>{t('kvkk.enNoticeIntro')}</p>
+					<ul class="dossier-list">
+						<li>{t('kvkk.enSummary1')}</li>
+						<li>{t('kvkk.enSummary2')}</li>
+						<li>{t('kvkk.enSummary3')}</li>
+						<li>{t('kvkk.enSummary4')}</li>
+						<li>{t('kvkk.enSummary5')}</li>
+					</ul>
+				</aside>
+			{/if}
+
+			<div lang="tr">
 			<header class="sheet-head">
 				<span class="kicker">{t('kvkk.kicker')}</span>
 				<h1 class="title">Kişisel Verilerin Korunması Aydınlatma Metni</h1>
@@ -136,7 +153,7 @@
 					Yalnızca hizmet için zorunlu, <strong>HttpOnly</strong> ve <strong>Secure</strong>
 					çerezler kullanılır: oturum yenileme çerezi (<code>gy_refresh</code>, en fazla 7 gün) ve
 					misafir çerezi (<code>gy_guest</code>). Tarayıcının yerel deposunda yalnızca tema
-					(açık/karanlık), ses ve okuma süresi tercihleri tutulur. Reklam, analitik ya da üçüncü
+					(açık/karanlık), ses, dil ve okuma süresi tercihleri tutulur. Reklam, analitik ya da üçüncü
 					taraf çerezi yoktur.
 				</p>
 			</section>
@@ -184,6 +201,7 @@
 					hakkınız saklıdır.
 				</p>
 			</section>
+			</div>
 		</article>
 	</main>
 </div>
@@ -210,6 +228,25 @@
 		border-radius: var(--radius);
 		box-shadow: var(--shadow-card);
 		padding: var(--space-7) var(--space-6);
+	}
+
+	.en-summary {
+		margin-bottom: var(--space-6);
+		padding: var(--space-4) var(--space-5);
+		background: var(--paper);
+		border: 1px solid var(--border-strong);
+		border-left: 3px solid var(--blue);
+		border-radius: var(--radius);
+	}
+
+	.en-summary-title {
+		margin: 0 0 var(--space-2);
+		font-family: var(--font-mono);
+		font-size: 0.76rem;
+		font-weight: 700;
+		letter-spacing: 0.08em;
+		text-transform: uppercase;
+		color: var(--blue);
 	}
 
 	.sheet-head {

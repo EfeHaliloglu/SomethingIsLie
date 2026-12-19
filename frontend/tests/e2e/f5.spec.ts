@@ -231,6 +231,7 @@ test.describe('F5 — Sicil, Arşiv, Giriş, Arka oda, KVKK, paylaşım', () => 
 		request
 	}) => {
 		const context = await browser.newContext({
+			locale: 'tr-TR',
 			permissions: ['clipboard-read', 'clipboard-write']
 		});
 		const page = await context.newPage();

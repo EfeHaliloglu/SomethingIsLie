@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { t, trPercentAccusative } from '#lib/i18n/index.ts';
+	import { formatPercent, formatPercentPhrase, t } from '#lib/i18n/index.ts';
 
 	interface Props {
 		fooledRate: number | null;
@@ -27,7 +27,7 @@
 	const needleDeg = $derived(-90 + displayRate * 180);
 	const arcDashOffset = $derived(ARC_LEN * (1 - displayRate));
 
-	const percentAcc = $derived(trPercentAccusative(targetPercent));
+	const percentAcc = $derived(formatPercentPhrase(targetPercent, 'accusative'));
 	const summaryText = $derived(
 		hasData ? t('reveal.gaugeFooled', { percentAcc }) : t('reveal.gaugeNoPlayers')
 	);
@@ -132,7 +132,7 @@
 
 	<div class="gauge-readout">
 		<span class="gauge-big-num" aria-hidden="true">
-			{hasData ? `%${displayPercent}` : '—'}
+			{hasData ? formatPercent(displayPercent) : '—'}
 		</span>
 		<p class="gauge-caption">{summaryText}</p>
 		{#if hasData && avgScore !== null}

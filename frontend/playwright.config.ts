@@ -9,6 +9,7 @@ export default defineConfig({
 	reporter: 'list',
 	use: {
 		baseURL: 'http://localhost:5199',
+		locale: 'tr-TR',
 		trace: 'on-first-retry',
 		viewport: { width: 1280, height: 900 }
 	},

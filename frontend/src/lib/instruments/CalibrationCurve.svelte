@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { t, trPercentPossessive } from '#lib/i18n/index.ts';
+	import { formatPercent, formatPercentPhrase, t } from '#lib/i18n/index.ts';
 
 	interface Props {
 		calibration: Record<string, [number, number]>;
@@ -147,7 +147,7 @@
 		const actualRounded = Math.round(featured.actualPct);
 		return t('sicil.curveSummary', {
 			bucket: bucketNum,
-			actualPoss: trPercentPossessive(actualRounded)
+			actualPoss: formatPercentPhrase(actualRounded, 'possessive')
 		});
 	});
 
@@ -258,10 +258,10 @@
 			{:else}
 				{#each points as pt (pt.key)}
 					<tr>
-						<td>%{pt.low}–%{pt.high}</td>
+						<td>{formatPercent(pt.low)}–{formatPercent(pt.high)}</td>
 						<td>{pt.count}</td>
 						<td>{pt.lies}</td>
-						<td>%{Math.round(pt.actualPct)}</td>
+						<td>{formatPercent(Math.round(pt.actualPct))}</td>
 					</tr>
 				{/each}
 			{/if}

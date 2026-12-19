@@ -14,7 +14,7 @@
 	import TopBar from '#lib/components/TopBar.svelte';
 	import {
 		addDaysIsoDate,
-		formatTrWeekRange,
+		formatWeekRange,
 		getMondayIsoDate,
 		getTodayIsoDate,
 		t
@@ -58,7 +58,7 @@
 	const formattedCode = $derived(formatTableCode(detail?.code ?? codeParam));
 	const weekParam = $derived(page.url.searchParams.get('week'));
 	const weekLabel = $derived(
-		detail ? formatTrWeekRange(detail.week_start, detail.week_end) : ''
+		detail ? formatWeekRange(detail.week_start, detail.week_end) : ''
 	);
 	const prevWeekStart = $derived(detail ? addDaysIsoDate(detail.week_start, -7) : null);
 	const nextWeekStart = $derived(detail ? addDaysIsoDate(detail.week_start, 7) : null);

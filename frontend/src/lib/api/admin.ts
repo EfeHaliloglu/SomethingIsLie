@@ -1,3 +1,4 @@
+import type { Locale } from '#lib/i18n/index.ts';
 import { apiFetch } from './client.ts';
 import type {
 	AdminOverview,
@@ -17,11 +18,13 @@ export async function getAdminOverview(): Promise<AdminOverview> {
 
 export async function listAdminSets(params: {
 	status?: string;
+	lang?: string;
 	limit?: number;
 	offset?: number;
 } = {}): Promise<AdminSetList> {
 	const search = new URLSearchParams();
 	if (params.status) search.set('status', params.status);
+	if (params.lang) search.set('lang', params.lang);
 	if (params.limit !== undefined) search.set('limit', String(params.limit));
 	if (params.offset !== undefined) search.set('offset', String(params.offset));
 	const query = search.toString();
@@ -52,10 +55,10 @@ export async function patchAdminReport(
 	});
 }
 
-export async function triggerGenerate(days: number): Promise<GenerateOut> {
+export async function triggerGenerate(days: number, lang: Locale = 'tr'): Promise<GenerateOut> {
 	return apiFetch<GenerateOut>('/admin/generate', {
 		method: 'POST',
-		body: JSON.stringify({ days })
+		body: JSON.stringify({ days, lang })
 	});
 }
 

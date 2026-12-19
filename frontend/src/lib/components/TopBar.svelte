@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { page } from '$app/state';
 	import { currentUser } from '#lib/api/auth.svelte.ts';
-	import { formatTrDate, t } from '#lib/i18n/index.ts';
+	import { formatDate, localeState, t, toggleLocale } from '#lib/i18n/index.ts';
 	import { soundState, toggleSound } from '#lib/sound.svelte.ts';
 	import { themeState, toggleTheme } from '#lib/theme.svelte.ts';
 
@@ -18,13 +18,14 @@
 
 	let { setNumber = null, setDate = null, navLink = null }: Props = $props();
 
+	const locale = $derived(localeState.locale);
 	const soundEnabled = $derived(soundState.enabled);
 	const isDark = $derived(themeState.mode === 'dark');
 	const user = $derived(currentUser.value);
 	const pathname = $derived(page.url.pathname);
 	const fileLabel = $derived(
 		setNumber !== null && setDate
-			? t('topbar.fileLabel', { number: setNumber, date: formatTrDate(setDate) })
+			? t('topbar.fileLabel', { number: setNumber, date: formatDate(setDate) })
 			: null
 	);
 </script>
@@ -70,6 +71,18 @@
 		</nav>
 
 		<div class="controls">
+			<button
+				type="button"
+				class="lang-toggle"
+				aria-label={t('topbar.langSwitchAria')}
+				title={t('topbar.langSwitchAria')}
+				onclick={toggleLocale}
+			>
+				<span class:lang-active={locale === 'tr'}>TR</span>
+				<span class="lang-sep" aria-hidden="true">/</span>
+				<span class:lang-active={locale === 'en'}>EN</span>
+			</button>
+
 			<button
 				type="button"
 				class="icon-toggle"
@@ -254,6 +267,43 @@
 		gap: var(--space-2);
 	}
 
+	.lang-toggle {
+		height: 34px;
+		padding: 0 8px;
+		display: inline-flex;
+		align-items: center;
+		gap: 3px;
+		border: 1px solid var(--border-hairline);
+		border-radius: var(--radius);
+		background: transparent;
+		font-family: var(--font-mono);
+		font-size: 0.72rem;
+		font-weight: 500;
+		letter-spacing: 0.04em;
+		color: var(--ink-subtle);
+		cursor: pointer;
+		white-space: nowrap;
+		transition:
+			background-color 140ms ease,
+			color 140ms ease,
+			border-color 140ms ease;
+	}
+
+	.lang-toggle:hover {
+		color: var(--ink);
+		border-color: var(--border-strong);
+		background: var(--paper-recessed);
+	}
+
+	.lang-active {
+		color: var(--ink);
+		font-weight: 700;
+	}
+
+	.lang-sep {
+		opacity: 0.55;
+	}
+
 	.icon-toggle {
 		width: 34px;
 		height: 34px;
@@ -359,6 +409,18 @@
 		.controls {
 			grid-column: 2;
 			grid-row: 1;
+			gap: 6px;
+		}
+
+		.lang-toggle {
+			height: 32px;
+			padding: 0 6px;
+			font-size: 0.68rem;
+		}
+
+		.icon-toggle {
+			width: 32px;
+			height: 32px;
 		}
 
 		.subbar-inner {

@@ -21,7 +21,7 @@ Ana belge: [`docs/ROADMAP.md`](docs/ROADMAP.md). Bu dosya onun uygulama planı: 
 | F4 | Yalan Makinesi arayüzü | Bugün + Açılış ekranları gerçek API'ye bağlı, klavyeyle oynanabiliyor, reduced-motion çalışıyor | ✅ |
 | F5 | Sicil ve paylaşım | Sicil, arşiv, OG görseli, Arka oda tamam | ✅ |
 | F6 | Yayın hazırlığı | Üretim compose + Caddy + deploy workflow + yedek scripti + `docs/DEPLOY.md` | ✅ kod tarafı · sunucu ve beta proje sahibinde |
-| F7 | Sonrası | Masa, Telegram botu, ses, İngilizce | ⬜ |
+| F7 | Sonrası | Masa, Telegram botu, ses, İngilizce | ✅ |
 
 ## F0 · Temel
 
@@ -90,7 +90,15 @@ Ana belge: [`docs/ROADMAP.md`](docs/ROADMAP.md). Bu dosya onun uygulama planı: 
 
 ## F7 · Sonrası
 
-- [ ] Masa, Telegram botu, ses efektleri, İngilizce
+- [x] Masa backend: `tables`/`table_members`, davet kodu (8 karakter, karışmayan alfabe), katıl/ayrıl/çıkar, haftalık sıralama (yalnızca açılmış setler), boş masa temizliği — Claude
+- [x] Masa arayüzü: `/masa`, `/masa/[kod]`, davet linki, hafta gezinmesi — Neon, Claude inceledi
+- [x] Ses efektleri (WebAudio sentezi, varsayılan kapalı) — Neon, Claude inceledi
+- [x] Herkese açık Telegram botu (`python -m app.bot`, `read:public`, DB'ye bağlanmaz; `/bugun`, `/dun`, `/abone`, 09.02 duyurusu) — Neon; Claude: token log sızıntısı, `/data` izni, duyuru penceresi
+- [x] İngilizce baskı backend: `daily_sets.lang`, `?lang=` uçları, istem v2, baskı başına yedek/üretim, paylaşım yerelleştirme — Claude
+- [x] İngilizce başlangıç setleri (TR ile aynı kaynak ve alıntılar) — Claude (doğruluk kritik)
+- [x] Konu havuzu tükenmesi düzeltildi (30 gün sonra yeniden kullanım, kullanılmış alıntı asla) — Claude
+- [x] İngilizce arayüz (i18n, dil anahtarı, baskı seçimi, `check:i18n`) — Neon; Claude: Arka oda kaynak iddiası düzeltildi (havuz elle seçilmiş İngilizce Vikipedi maddeleri)
+- [ ] (Öneri) Konu havuzunu büyütmek: 200 madde günde 5 madde tüketimiyle sınırda; 500+ hedef
 
 ## Karar günlüğü
 
@@ -107,11 +115,12 @@ Ana belge: [`docs/ROADMAP.md`](docs/ROADMAP.md). Bu dosya onun uygulama planı: 
 - **2026-12-19 · F3:** Reddedilen set tarih/numarayı bloke etmesin diye `daily_sets.publish_date` ve `number` tekilliği kısmi indekse (`status <> 'rejected'`) çevrildi. Set numarası yayın tarihinden türetiliyor (oyuncu "Dosya No."yu tarih sırasıyla görür). Kör çözücü yalana ≥%60 güven verirse set "fazla kolay" sayılıp yalan yeniden üretiliyor (en fazla 3 deneme). Üretim modeli Sonnet 5.5 + sunucu tarafı ret yedeği (`fallbacks: "default"`), kör çözücü Haiku 5.5 (low effort).
 - **2026-12-19 · F4:** Bugün ve Açılış ekranları Neon'dan, Claude incelemesiyle. API istemcisinde access token yalnızca bellekte; sekmeler arası yenileme Web Locks ile tek uçuşlu (refresh rotation'da sahte "yeniden kullanım" alarmını önler). Açılmış yalan kartında `why_plausible` API'ye eklendi. E2E testleri Playwright ile; API portu `VITE_API_PROXY` ile seçiliyor.
 - **2026-12-19 · F5:** Paylaşım görseli sunucuda Pillow ile; kart metni ve yalanın yeri asla yer almaz, açılıştan önce yalnızca "mühürlendi". Kalibrasyon notu ECE'den (kova orta noktası vs gerçekleşen oran), en az 3 oyun. Arşiv denemesi istemcide puanlanır, sunucuya gönderilmez.
+- **2026-12-19 · F7:** Masa sıralaması Pazartesi–Pazar oyun haftası; varsayılan hafta son açılan dosyanınki (Pazartesi sabahı geçen haftanın sonucu görünür). Üye olmayan için masa 404 (varlığı sızmaz). Sahip hesabını silerse sahiplik en eski üyeye geçer. Telegram botu yalnızca herkese açık API'yi okur, admin uyarı botundan ayrı token kullanır, compose `profiles: ["bot"]` ile isteğe bağlı. Zamanlayıcıda httpx INFO logu kapatıldı (Telegram URL'sindeki token loga düşüyordu — F3'ten kalma hata).
+- **2026-12-19 · F7 İngilizce:** Dil = içerik baskısı (`tr`/`en`); her baskının kendi günlük seti ve dosya numarası var, kaynaklar ikisinde de İngilizce Vikipedi. İngilizce ürün adı "Lie of the Day" (proje sahibi onayladı). Sicil istatistikleri ve seri baskıları birlikte sayar; Masa gün başına en iyi puanı sayar (iki baskı çift puan vermez). İstemler v2'ye taşındı (v1 kayıt için duruyor). `EDITIONS` ayarı hangi baskılar için yedek uyarısı ve Pazar üretimi yapılacağını belirler (varsayılan yalnızca `tr`). KVKK metni Türkçe bağlayıcı; İngilizce arayüzde kısa özet notu (proje sahibi onayladı).
 - **2026-12-19 · F6:** İki imaj (`api`, `web` = frontend + Caddy), ARM64, GHCR. Getirme direktifleri SvelteKit'in hash'li `<meta>` CSP'sinde, `frame-ancestors` vb. Caddy başlığında. Yedek ve JWT dönüşü sunucu cron'unda (`.env` değişince `force-recreate`). SSH dağıtımı `DEPLOY_ENABLED` değişkeniyle açılır; host anahtarı sabitlenmiş. KVKK metnindeki saklama süreleri 04.30 temizlik işiyle uygulanıyor.
 
 ## Kaldığımız yer (2026-12-19 akşamı)
 
-- F0–F6 `main`'de; CI yeşil, ilk Deploy koşusu ARM64 imajlarını GHCR'ye itti (SSH adımı `DEPLOY_ENABLED` açılana kadar kapalı).
-- Yerel üretim smoke testi (compose + Caddy + HTTPS) geçti.
-- Proje sahibinde: Oracle makine, alan adı, sunucu `.env`, GHCR erişimi (public ya da `docker login`), GitHub secrets + `DEPLOY_ENABLED=true`, KVKK yer tutucuları (`docs/KVKK.md` ve `/kvkk` sayfası), kapalı beta.
-- Sırada: F7 — beta öncesi mi sonrası mı başlanacağı kararı bekleniyor.
+- F0–F7 `main`'de. F7: Masa, Telegram botu (isteğe bağlı compose profili), ses, İngilizce baskı ("Lie of the Day").
+- Proje sahibinde: Oracle makine, alan adı, sunucu `.env` (İngilizce üretim için `EDITIONS=["tr","en"]`, bot için `TELEGRAM_PUBLIC_BOT_TOKEN` + `read:public` anahtar), GHCR erişimi, GitHub secrets + `DEPLOY_ENABLED=true`, KVKK yer tutucuları, kapalı beta.
+- Sırada: beta geri bildirimi; konu havuzunu 500+ maddeye büyütmek.

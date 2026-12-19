@@ -9,12 +9,19 @@
 	import TopBar from '#lib/components/TopBar.svelte';
 	import WitnessCard from '#lib/components/WitnessCard.svelte';
 	import { brierScore, isFooled } from '#lib/game/scoring.ts';
-	import { formatTrDate, t, trPercentAccusative } from '#lib/i18n/index.ts';
+	import {
+		formatDate,
+		formatPercent,
+		formatPercentPhrase,
+		localeState,
+		t,
+		type Locale
+	} from '#lib/i18n/index.ts';
 	import FooledGauge from '#lib/instruments/FooledGauge.svelte';
 	import InkWell from '#lib/instruments/InkWell.svelte';
 	import { playStamp } from '#lib/sound.svelte.ts';
 	import gsap from 'gsap';
-	import { onDestroy, onMount, tick } from 'svelte';
+	import { onDestroy, onMount, tick, untrack } from 'svelte';
 	import type { PageProps } from './$types';
 
 	let { data }: PageProps = $props();
@@ -62,6 +69,7 @@
 	let timeline: gsap.core.Timeline | null = null;
 	let countdownTimer: ReturnType<typeof setInterval> | null = null;
 	let lieStampSoundPlayed = false;
+	let requestSeq = 0;
 
 	const ISO_DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
 
@@ -192,7 +200,7 @@
 		const fooledSummary =
 			stats && stats.players > 0 && stats.fooled_rate !== null
 				? t('reveal.gaugeFooled', {
-						percentAcc: trPercentAccusative(Math.round(stats.fooled_rate * 100))
+						percentAcc: formatPercentPhrase(Math.round(stats.fooled_rate * 100), 'accusative')
 					})
 				: t('reveal.gaugeNoPlayers');
 
@@ -392,7 +400,8 @@
 		timeline = tl;
 	}
 
-	async function loadDossier(tarih: string): Promise<void> {
+	async function loadDossier(tarih: string, lang: Locale = localeState.locale): Promise<void> {
+		const seq = ++requestSeq;
 		killTimeline();
 		loadState = 'loading';
 		errorMessage = null;
@@ -415,13 +424,16 @@
 			} catch {
 				// Proceed even if guest creation failed; public reveal still loads
 			}
+			if (seq !== requestSeq) return;
 
-			const detail = await getSetByDate(tarih);
+			const detail = await getSetByDate(tarih, lang);
+			if (seq !== requestSeq) return;
 
 			if (!detail.revealed) {
 				// If this unrevealed set is today's set, redirect to '/'
 				try {
-					const today = await getToday();
+					const today = await getToday(lang);
+					if (seq !== requestSeq) return;
 					if (today.date === detail.date) {
 						await goto('/', { replace: true });
 						return;
@@ -429,6 +441,7 @@
 				} catch {
 					// If today lookup fails, show unrevealed state
 				}
+				if (seq !== requestSeq) return;
 				unrevealedSet = detail;
 				countdownLabel = formatCountdown(detail.reveal_at);
 				loadState = 'unrevealed';
@@ -440,14 +453,19 @@
 			if (detail.submission && currentUser.value) {
 				void fetchMeStats()
 					.then((s) => {
-						userCalibrationGrade = s.calibration_grade;
+						if (seq === requestSeq) {
+							userCalibrationGrade = s.calibration_grade;
+						}
 					})
 					.catch(() => {
-						userCalibrationGrade = null;
+						if (seq === requestSeq) {
+							userCalibrationGrade = null;
+						}
 					});
 			}
 			await startRevealSequence(detail);
 		} catch (err) {
+			if (seq !== requestSeq) return;
 			if (err instanceof ApiError && err.status === 404) {
 				loadState = 'not_found';
 				return;
@@ -474,7 +492,10 @@
 
 	$effect(() => {
 		const targetDate = data.tarih;
-		void loadDossier(targetDate);
+		const lang = localeState.locale;
+		untrack(() => {
+			void loadDossier(targetDate, lang);
+		});
 	});
 </script>
 
@@ -510,7 +531,7 @@
 				<p class="status-code">
 					{t('topbar.fileLabel', {
 						number: unrevealedSet.number,
-						date: formatTrDate(unrevealedSet.date)
+						date: formatDate(unrevealedSet.date)
 					})}
 				</p>
 				<h1 id="unrevealed-title" class="status-title">{t('reveal.unrevealedTitle')}</h1>
@@ -544,7 +565,7 @@
 					<h1 class="dossier-title">
 						{t('topbar.fileLabel', {
 							number: revealedSet.number,
-							date: formatTrDate(revealedSet.date)
+							date: formatDate(revealedSet.date)
 						})}
 					</h1>
 				</div>
@@ -615,7 +636,7 @@
 					<h1 class="dossier-title">
 						{t('topbar.fileLabel', {
 							number: revealedSet.number,
-							date: formatTrDate(revealedSet.date)
+							date: formatDate(revealedSet.date)
 						})}
 					</h1>
 				</div>
@@ -639,7 +660,7 @@
 				<div class="envelope-lip" aria-hidden="true"></div>
 
 				<ol class="cards-stack">
-					{#each revealedSet.cards as card, idx (card.position)}
+					{#each revealedSet.cards as card, idx (`${revealedSet.lang}:${revealedSet.date}:${card.position}`)}
 						<li class="card-slot">
 							<RevealCard
 								{card}
@@ -731,14 +752,14 @@
 												<div class="bar-track" aria-hidden="true">
 													<div class="bar-fill bar-you" style="width: {youVal}%"></div>
 												</div>
-												<span class="bar-val">{youVal}%</span>
+												<span class="bar-val">{formatPercent(youVal)}</span>
 											</div>
 											{#if avgVal !== null}
 												<div class="bar-line">
 													<div class="bar-track" aria-hidden="true">
 														<div class="bar-fill bar-avg" style="width: {avgVal}%"></div>
 													</div>
-													<span class="bar-val muted">{avgVal}%</span>
+													<span class="bar-val muted">{formatPercent(avgVal)}</span>
 												</div>
 											{/if}
 										</div>

@@ -1,3 +1,4 @@
+import { localeState, type Locale } from '#lib/i18n/index.ts';
 import { apiFetch, ApiError, hasAccessToken, refresh } from './client.ts';
 import type {
 	ArchiveSetList,
@@ -29,24 +30,34 @@ export async function ensureIdentity(): Promise<void> {
 	await createGuest();
 }
 
-export async function getToday(): Promise<TodaySet> {
-	return apiFetch<TodaySet>('/sets/today', {
+export async function getToday(lang: Locale = localeState.locale): Promise<TodaySet> {
+	const params = new URLSearchParams({ lang });
+	return apiFetch<TodaySet>(`/sets/today?${params.toString()}`, {
 		method: 'GET',
 		skipAuthRetry: true
 	});
 }
 
-export async function getSetByDate(date: string): Promise<SetDetail> {
-	return apiFetch<SetDetail>(`/sets/${encodeURIComponent(date)}`, {
+export async function getSetByDate(
+	date: string,
+	lang: Locale = localeState.locale
+): Promise<SetDetail> {
+	const params = new URLSearchParams({ lang });
+	return apiFetch<SetDetail>(`/sets/${encodeURIComponent(date)}?${params.toString()}`, {
 		method: 'GET',
 		skipAuthRetry: true
 	});
 }
 
-export async function getSetsList(limit = 10, offset = 0): Promise<ArchiveSetList> {
+export async function getSetsList(
+	limit = 10,
+	offset = 0,
+	lang: Locale = localeState.locale
+): Promise<ArchiveSetList> {
 	const params = new URLSearchParams({
 		limit: String(limit),
-		offset: String(offset)
+		offset: String(offset),
+		lang
 	});
 	return apiFetch<ArchiveSetList>(`/sets?${params.toString()}`, {
 		method: 'GET',
@@ -57,13 +68,18 @@ export async function getSetsList(limit = 10, offset = 0): Promise<ArchiveSetLis
 export async function reportCard(
 	date: string,
 	position: number,
-	reason: string
+	reason: string,
+	lang: Locale = localeState.locale
 ): Promise<CardReportOut> {
+	const params = new URLSearchParams({ lang });
 	const submit = () =>
-		apiFetch<CardReportOut>(`/sets/${encodeURIComponent(date)}/cards/${position}/report`, {
-			method: 'POST',
-			body: JSON.stringify({ reason })
-		});
+		apiFetch<CardReportOut>(
+			`/sets/${encodeURIComponent(date)}/cards/${position}/report?${params.toString()}`,
+			{
+				method: 'POST',
+				body: JSON.stringify({ reason })
+			}
+		);
 
 	try {
 		return await submit();
@@ -81,7 +97,11 @@ function sanitizeDwellMs(dwellMs?: number[]): number[] | undefined {
 	return dwellMs.map((ms) => Math.max(0, Math.min(MAX_DWELL_MS, Math.round(ms))));
 }
 
-export async function seal(confidences: number[], dwellMs?: number[]): Promise<Submission> {
+export async function seal(
+	confidences: number[],
+	dwellMs?: number[],
+	lang: Locale = localeState.locale
+): Promise<Submission> {
 	const payload: SubmissionCreate = {
 		confidences: confidences.map((c) => Math.round(c))
 	};
@@ -90,8 +110,9 @@ export async function seal(confidences: number[], dwellMs?: number[]): Promise<S
 		payload.dwell_ms = cleanDwell;
 	}
 
+	const params = new URLSearchParams({ lang });
 	const submit = () =>
-		apiFetch<Submission>('/sets/today/submission', {
+		apiFetch<Submission>(`/sets/today/submission?${params.toString()}`, {
 			method: 'POST',
 			body: JSON.stringify(payload)
 		});

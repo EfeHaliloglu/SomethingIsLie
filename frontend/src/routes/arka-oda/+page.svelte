@@ -15,87 +15,68 @@
 			<header class="sheet-head">
 				<span class="kicker">{t('backroom.kicker')}</span>
 				<h1 class="title">{t('backroom.heading')}</h1>
-				<p class="lead">
-					Günün Yalanı'nda her gün beş ifade görürsün: dördü gerçek, biri yalan. Yanlış bilgi
-					yaymamak için bu beş kartın nasıl toplandığını, nasıl denetlendiğini ve nasıl
-					puanlandığını açıkça yazıyoruz.
-				</p>
+				<p class="lead">{t('backroom.lead')}</p>
 			</header>
 
 			<section class="prose-section" aria-labelledby="sec-sources">
-				<h2 id="sec-sources">1. Kaynak: Vikipedi'nin sabit revizyonları</h2>
+				<h2 id="sec-sources">{t('backroom.sec1Title')}</h2>
+				<p>{t('backroom.sec1P1')}</p>
 				<p>
-					İçerik havuzu MediaWiki API aracılığıyla Türkçe ve İngilizce Vikipedi'nin izinli
-					kategorilerindeki seçkin ve kaliteli maddeleri ile "Bunları biliyor muydunuz?" arşivinden
-					toplanır.
-				</p>
-				<p>
-					Her kaynak, madde bağlantısı ve sabit revizyon numarası (<code>oldid</code>) ile birlikte
-					saklanır. Böylece açılış ekranında verdiğimiz bağlantı, madde ileride değişse bile kartın
-					üretildiği günkü metni göstermeye devam eder.
+					{t('backroom.sec1P2Pre')}<code>oldid</code>{t('backroom.sec1P2Post')}
 				</p>
 			</section>
 
 			<section class="prose-section" aria-labelledby="sec-truth">
-				<h2 id="sec-truth">2. Doğru kartlar modelin hafızasından gelmez</h2>
+				<h2 id="sec-truth">{t('backroom.sec2Title')}</h2>
+				<p>{t('backroom.sec2P1')}</p>
 				<p>
-					Doğru kartların gerçekten doğru olması uygulamanın en kritik şartıdır. Bu yüzden hiçbir
-					doğru ifade bir dil modelinin kendi hafızasına güvenilerek üretilmez. Her iddia, kaynak
-					maddede kelimesi kelimesine geçen bir alıntıya bağlanır.
-				</p>
-				<p>
-					Bu alıntının kaynak metinde birebir yer alıp almadığını başka bir model değil,
-					<strong>kod</strong> kontrol eder. Kaynakta birebir doğrulanamayan adaylar doğrudan elenir.
+					{t('backroom.sec2P2Pre')}<strong>{t('backroom.sec2P2Strong')}</strong>{t('backroom.sec2P2Post')}
 				</p>
 			</section>
 
 			<section class="prose-section" aria-labelledby="sec-lie">
-				<h2 id="sec-lie">3. Yalan: gerçek bir bilginin kontrollü bozulması</h2>
-				<p>
-					Yalan kartı sıfırdan uydurulmaz; kaynakla doğrulanmış gerçek bir ifadenin tek bir
-					noktasının kontrollü biçimde değiştirilmesiyle üretilir. Açılışta hem yalan damgalanır
-					hem de gerçeği kaynak bağlantısıyla birlikte gösterilir.
-				</p>
+				<h2 id="sec-lie">{t('backroom.sec3Title')}</h2>
+				<p>{t('backroom.sec3P1')}</p>
 
 				<div class="table-scroll">
 					<table class="dossier-table">
 						<thead>
 							<tr>
-								<th scope="col">Mutasyon türü</th>
-								<th scope="col">Gerçek</th>
-								<th scope="col">Yalan örneği</th>
+								<th scope="col">{t('backroom.mutColType')}</th>
+								<th scope="col">{t('backroom.mutColTruth')}</th>
+								<th scope="col">{t('backroom.mutColLie')}</th>
 							</tr>
 						</thead>
 						<tbody>
 							<tr>
-								<td><strong>Sayı</strong></td>
-								<td>Ahtapotun üç kalbi vardır.</td>
-								<td>Ahtapotun dört kalbi vardır.</td>
+								<td><strong>{t('mutations.number')}</strong></td>
+								<td>{t('backroom.mutNumberTruth')}</td>
+								<td>{t('backroom.mutNumberLie')}</td>
 							</tr>
 							<tr>
-								<td><strong>Tarih</strong></td>
-								<td>Lale 16. yüzyılda Osmanlı'dan Hollanda'ya gitti.</td>
-								<td>Lale 18. yüzyılda Osmanlı'dan Hollanda'ya gitti.</td>
+								<td><strong>{t('mutations.date')}</strong></td>
+								<td>{t('backroom.mutDateTruth')}</td>
+								<td>{t('backroom.mutDateLie')}</td>
 							</tr>
 							<tr>
-								<td><strong>Yer</strong></td>
-								<td>Lale Hollanda'ya 16. yüzyılda Osmanlı'dan gitti.</td>
-								<td>Lale Osmanlı'ya 16. yüzyılda Hollanda'dan geldi.</td>
+								<td><strong>{t('mutations.place')}</strong></td>
+								<td>{t('backroom.mutPlaceTruth')}</td>
+								<td>{t('backroom.mutPlaceLie')}</td>
 							</tr>
 							<tr>
-								<td><strong>Kişi</strong></td>
-								<td>Keşif ya da eserle ilişkili gerçek kişi adı korunur.</td>
-								<td>Olayla ilişkili kişi adı başka bir gerçek kişiyle değiştirilir.</td>
+								<td><strong>{t('mutations.person')}</strong></td>
+								<td>{t('backroom.mutPersonTruth')}</td>
+								<td>{t('backroom.mutPersonLie')}</td>
 							</tr>
 							<tr>
-								<td><strong>En'lik</strong></td>
-								<td>Venüs Güneş Sistemi'nin en sıcak gezegenidir.</td>
-								<td>Merkür Güneş Sistemi'nin en sıcak gezegenidir.</td>
+								<td><strong>{t('mutations.superlative')}</strong></td>
+								<td>{t('backroom.mutSuperlativeTruth')}</td>
+								<td>{t('backroom.mutSuperlativeLie')}</td>
 							</tr>
 							<tr>
-								<td><strong>Neden-sonuç</strong></td>
-								<td>Flamingolar pembe rengini besinlerindeki karotenoidlerden alır.</td>
-								<td>Flamingolar pembe rengini tüylerindeki bir bakteriden alır.</td>
+								<td><strong>{t('mutations.cause')}</strong></td>
+								<td>{t('backroom.mutCauseTruth')}</td>
+								<td>{t('backroom.mutCauseLie')}</td>
 							</tr>
 						</tbody>
 					</table>
@@ -103,95 +84,80 @@
 			</section>
 
 			<section class="prose-section" aria-labelledby="sec-checks">
-				<h2 id="sec-checks">4. Çift denetim, kör çözücü ve insan onayı</h2>
+				<h2 id="sec-checks">{t('backroom.sec4Title')}</h2>
 				<ul class="dossier-list">
 					<li>
-						<strong>Alıntı denetimi:</strong> Türkçe kartlar yazıldıktan sonra her kart kendi
-						kaynak alıntısıyla tekrar karşılaştırılır. Doğru kart alıntıyla desteklenmeli, yalan
-						kart alıntıyla açıkça çelişmelidir.
+						<strong>{t('backroom.sec4Item1Lead')}</strong>
+						{t('backroom.sec4Item1Body')}
 					</li>
 					<li>
-						<strong>Kör çözücü:</strong> Ayrı ve daha küçük bir model beş kartı cevabı bilmeden
-						çözmeye çalışır. Yalanı yüksek güvenle hemen bulursa set fazla kolay sayılır ve yalan
-						yeniden üretilir.
+						<strong>{t('backroom.sec4Item2Lead')}</strong>
+						{t('backroom.sec4Item2Body')}
 					</li>
 					<li>
-						<strong>İnsan onayı:</strong>
-						<strong>Her set yayından önce bir insan tarafından incelenir ve onaylanır.</strong>
-						Onaylanmayan hiçbir set yayınlanmaz.
+						<strong>{t('backroom.sec4Item3Lead')}</strong>
+						<strong>{t('backroom.sec4Item3Strong')}</strong>
+						{t('backroom.sec4Item3Post')}
 					</li>
 				</ul>
 			</section>
 
 			<section class="prose-section" aria-labelledby="sec-reports">
-				<h2 id="sec-reports">5. Hata bildirimleri ve düzeltme notları</h2>
+				<h2 id="sec-reports">{t('backroom.sec5Title')}</h2>
 				<p>
-					Açılış ekranında her kartın altında "Hata bildir" düğmesi yer alır. Kaynakla çelişen,
-					belirsiz ya da hatalı görünen bir ifadeyi doğrudan bildirebilirsin. Doğrulanan hatalar
-					için ilgili setin üstünde açık bir <strong>düzeltme notu</strong> yayınlanır.
+					{t('backroom.sec5P1Pre')}<strong>{t('backroom.sec5P1Strong')}</strong>{t('backroom.sec5P1Post')}
 				</p>
 			</section>
 
 			<section class="prose-section" aria-labelledby="sec-forbidden">
-				<h2 id="sec-forbidden">6. Yasak konular ve nedeni</h2>
-				<p>
-					Aşağıdaki alanlardan hiçbir şekilde kart üretilmez:
-				</p>
+				<h2 id="sec-forbidden">{t('backroom.sec6Title')}</h2>
+				<p>{t('backroom.sec6Intro')}</p>
 				<ul class="dossier-list">
-					<li>Sağlık, tıp, ilaç ve beslenme</li>
-					<li>Güncel siyaset</li>
-					<li>Yaşayan kişiler</li>
-					<li>Din</li>
-					<li>Savaş, terör ve felaketler</li>
-					<li>Etnik gruplar</li>
+					<li>{t('backroom.sec6Ban1')}</li>
+					<li>{t('backroom.sec6Ban2')}</li>
+					<li>{t('backroom.sec6Ban3')}</li>
+					<li>{t('backroom.sec6Ban4')}</li>
+					<li>{t('backroom.sec6Ban5')}</li>
+					<li>{t('backroom.sec6Ban6')}</li>
 				</ul>
 				<p>
-					<strong>Nedeni basit:</strong> Bu konularda yazılan bir yalan ekran görüntüsüyle
-					bağlamından koparılırsa gerçek dünyada zarar verebilir. Ayrıca her kartın altında
-					<em>"Bu kartlardan biri yalan · gununyalani"</em> filigranı bulunur ve paylaşım
-					kartlarında hiçbir ifade metni yer almaz.
+					<strong>{t('backroom.sec6WhyStrong')}</strong>
+					{t('backroom.sec6WhyMid')}<em>"{t('watermark')}"</em>{t('backroom.sec6WhyPost')}
 				</p>
-				<p class="muted-line">
-					İzinli alanlar: doğa ve hayvanlar, uzay, fizik ve kimya, tartışmasız coğrafya, antik ve
-					bilim tarihi, icatlar, dil ve etimoloji, sanat tarihi.
-				</p>
+				<p class="muted-line">{t('backroom.sec6Allowed')}</p>
 			</section>
 
 			<section class="prose-section" aria-labelledby="sec-scoring">
-				<h2 id="sec-scoring">7. Puanlama (Brier) ve kalibrasyon</h2>
+				<h2 id="sec-scoring">{t('backroom.sec7Title')}</h2>
 				<p>
-					Puan, Brier skorundan türetilir:
-					<code>puan = 100 × (1 − Σ(pᵢ − yᵢ)² / 2)</code>. Burada <code>pᵢ</code> bir karta
-					verdiğin güven oranı (0 ile 1 arasında), <code>yᵢ</code> ise o kart yalansa 1, doğruysa
-					0'dır.
+					{t('backroom.sec7P1Pre')}<code>{t('backroom.sec7Formula')}</code>{t('backroom.sec7P1Mid1')}<code>pᵢ</code>{t('backroom.sec7P1Mid2')}<code>yᵢ</code>{t('backroom.sec7P1Post')}
 				</p>
 				<p>
-					Bu formül bir <em>proper scoring rule</em>'dur: uzun vadede en yüksek puanı almak için en
-					iyi strateji, gerçekten ne kadar eminsen onu girmektir.
+					{t('backroom.sec7P2Pre')}<em>{t('backroom.sec7P2Em')}</em>{t('backroom.sec7P2Post')}
 				</p>
 
 				<div class="table-scroll">
 					<table class="dossier-table compact">
 						<thead>
 							<tr>
-								<th scope="col">Dağıtım</th>
-								<th scope="col">Yalanı bulduysa</th>
-								<th scope="col">Bulamadıysa</th>
+								<th scope="col">{t('backroom.scoreColDist')}</th>
+								<th scope="col">{t('backroom.scoreColHit')}</th>
+								<th scope="col">{t('backroom.scoreColMiss')}</th>
 							</tr>
 						</thead>
 						<tbody>
 							<tr>
-								<td>100 puanın hepsi tek karta</td>
+								<td>{t('backroom.scoreRow1')}</td>
 								<td>100</td>
 								<td>0</td>
 							</tr>
 							<tr>
-								<td>60 bir karta, 10'ar diğerlerine</td>
+								<td>{t('backroom.scoreRow2')}</td>
 								<td>90</td>
 								<td>40</td>
 							</tr>
 							<tr>
-								<td>20'şer eşit dağıtım</td>
+								<td>{t('backroom.scoreRow3')}</td>
 								<td>60</td>
 								<td>60</td>
 							</tr>
@@ -200,25 +166,17 @@
 				</div>
 
 				<p>
-					<strong>Kalibrasyon</strong> ise zamanla biriken doğruluk ölçüsüdür: "yüzde 70 eminim"
-					dediğin kartların gerçekten yüzde 70'e yakın oranda yalan çıkıp çıkmadığını gösterir. En az
-					3 puanlanmış dosyadan sonra sicilinde kalibrasyon notun (<code>A+</code> ile
-					<code>D</code> arası) oluşur.
+					<strong>{t('backroom.sec7CalStrong')}</strong>{t('backroom.sec7CalMid1')}<code>A+</code>{t('backroom.sec7CalMid2')}<code>D</code>{t('backroom.sec7CalPost')}
 				</p>
 			</section>
 
 			<section id="lisans" class="prose-section" aria-labelledby="sec-license">
-				<h2 id="sec-license">8. Lisanslar ve atıf</h2>
+				<h2 id="sec-license">{t('backroom.sec8Title')}</h2>
 				<p>
-					Kart metinleri ve kaynak alıntıları Vikipedi içeriğine dayanır ve
-					<strong>Creative Commons Atıf-BenzerPaylaşım 4.0 Uluslararası (CC BY-SA 4.0)</strong>
-					lisansı altında sunulur. Açılan her kartta ilgili Vikipedi maddesine ve sabit revizyon
-					numarasına (<code>oldid</code>) doğrudan bağlantı verilir.
+					{t('backroom.sec8P1Pre')}<strong>{t('backroom.sec8P1Strong')}</strong>{t('backroom.sec8P1Mid')}<code>oldid</code>{t('backroom.sec8P1Post')}
 				</p>
 				<p>
-					Arayüzde kullanılan yazı tipleri (Fraunces, Newsreader ve IBM Plex Mono)
-					<strong>SIL Open Font License (SIL OFL)</strong> kapsamındadır ve üçüncü taraf CDN
-					kullanılmadan kendi sunucumuzdan servis edilir.
+					{t('backroom.sec8P2Pre')}<strong>{t('backroom.sec8P2Strong')}</strong>{t('backroom.sec8P2Post')}
 				</p>
 			</section>
 		</article>
