@@ -1,4 +1,4 @@
-"""Başlangıç setleri: yapı doğrulaması ve yükleme."""
+"""Başlangıç setleri: yapı doğrulaması ve yükleme (Türkçe ve İngilizce baskı)."""
 
 from datetime import UTC, date, datetime
 
@@ -10,8 +10,8 @@ from app.models import Card, DailySet, Source
 
 def test_seed_file_is_valid_and_styled_uniformly() -> None:
     sets = load_seed_file()
-    assert len(sets) == 7
-    positions = [s["lie_position"] for s in sets]
+    assert [s.get("lang", "tr") for s in sets] == ["tr"] * 7 + ["en"] * 7
+    positions = [s["lie_position"] for s in sets[:7]]
     assert len(set(positions)) >= 4, "yalan hep aynı yerde olmamalı"
     for s in sets:
         for c in s["cards"]:
@@ -24,15 +24,42 @@ def test_seed_file_is_valid_and_styled_uniformly() -> None:
         assert abs(len(lie["text"]) - avg) < 30, "yalan biçiminden belli olmamalı"
 
 
+def test_english_edition_rests_on_the_same_evidence() -> None:
+    """İngilizce kartlar çeviri değil yeniden yazım; ama kanıt (kaynak, alıntı) ve yalan aynı."""
+    sets = load_seed_file()
+    for tr, en in zip(sets[:7], sets[7:], strict=True):
+        assert en["lie_position"] == tr["lie_position"]
+        for a, b in zip(tr["cards"], en["cards"], strict=True):
+            assert (a["source"], a["source_quote"], a["category"], a["is_lie"]) == (
+                b["source"],
+                b["source_quote"],
+                b["category"],
+                b["is_lie"],
+            )
+            assert a.get("mutation_type") == b.get("mutation_type")
+            assert (
+                b["text"].isascii()
+                or "Topkapı" in b["text"]
+                or "Göbekli" in b["text"]
+                or ("yoğurt" in b["text"])
+            ), b["text"]
+
+
 async def test_load_seed_is_idempotent(session) -> None:  # type: ignore[no-untyped-def]
     sets = load_seed_file()
     added = await load_seed(session, sets, date(2026, 12, 15))
-    assert len(added) == 7
+    assert len(added) == 14
     assert await load_seed(session, sets, date(2026, 12, 15)) == []
-    assert await session.scalar(select(func.count()).select_from(DailySet)) == 7
-    assert await session.scalar(select(func.count()).select_from(Card)) == 35
-    numbers = (await session.scalars(select(DailySet.number).order_by(DailySet.number))).all()
-    assert list(numbers) == [1, 2, 3, 4, 5, 6, 7]
+    assert await session.scalar(select(func.count()).select_from(DailySet)) == 14
+    assert await session.scalar(select(func.count()).select_from(Card)) == 70
+    for lang in ("tr", "en"):
+        numbers = (
+            await session.scalars(
+                select(DailySet.number).where(DailySet.lang == lang).order_by(DailySet.number)
+            )
+        ).all()
+        assert list(numbers) == [1, 2, 3, 4, 5, 6, 7]
+    # İki baskı aynı sabitlenmiş kaynakları paylaşır.
     assert await session.scalar(select(func.count()).select_from(Source)) == 35
 
 
@@ -50,3 +77,6 @@ async def test_seeded_set_is_playable_end_to_end(client, session, clock) -> None
     assert opened["lie_position"] == 3
     assert opened["submission"]["score"] == 90.0
     assert "Baykal" in opened["cards"][2]["true_text"]
+    english = (await client.get("/api/v1/sets/2026-12-18", params={"lang": "en"})).json()
+    assert english["lie_position"] == 3
+    assert "seventh-largest" in english["cards"][2]["true_text"]
