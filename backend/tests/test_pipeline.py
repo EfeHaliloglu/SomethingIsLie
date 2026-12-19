@@ -319,13 +319,13 @@ async def test_topic_pool_reuses_cooled_articles_without_repeating_facts(  # typ
             rng=random.Random(2),
         )
 
-    # 120 gün sonra maddeler yeniden kullanılabilir, ama aynı gerçek (alıntı) tekrar seçilmez.
+    # 30 gün sonra maddeler yeniden kullanılabilir, ama aynı gerçek (alıntı) tekrar seçilmez.
     log = RunLog()
     later = await generate_set(
         session,
         _provider_with(extract_two),
         FakeWiki(),
-        PUBLISH + timedelta(days=121),
+        PUBLISH + timedelta(days=31),
         log=log,
         rng=random.Random(3),
     )
@@ -334,3 +334,11 @@ async def test_topic_pool_reuses_cooled_articles_without_repeating_facts(  # typ
     )
     assert later_quotes.isdisjoint(first_quotes)
     assert any("daha önce kullanıldı" in e["msg"] for e in log.entries)
+
+
+def test_reuse_window_fits_the_topic_pool() -> None:
+    """Günde 5 madde tükenir; bekleme süresi havuzun karşılayabileceğinden uzun olamaz."""
+    from app.content.pipeline import TOPIC_REUSE_AFTER
+    from app.content.topics import all_topics
+
+    assert TOPIC_REUSE_AFTER.days * 5 < len(list(all_topics()))

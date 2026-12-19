@@ -32,9 +32,10 @@ TOO_EASY = 60  # kör çözücü yalana bu kadar ya da fazla güven verirse set 
 MAX_TOPIC_ATTEMPTS = 14
 MAX_LIE_ATTEMPTS = 3
 MAX_ARTICLE_CHARS = 120_000
-# Konu havuzu sınırlı (~200 madde, set başına 5): bir madde bu kadar gün sonra yeniden
-# kullanılabilir. Aynı gerçeğin tekrar etmemesi için kullanılmış alıntılar her zaman elenir.
-TOPIC_REUSE_AFTER = timedelta(days=120)
+# Konu havuzu sınırlı (~200 madde, set başına 5 -> günde 5 madde): bekleme süresi havuz/5 = 40
+# günün altında olmalı, yoksa üretim tıkanır. Aynı gerçeğin tekrar etmemesi için kullanılmış
+# alıntılar her zaman elenir; havuz büyüdükçe bu süre uzatılabilir.
+TOPIC_REUSE_AFTER = timedelta(days=30)
 
 
 class ArticleLike(Protocol):
