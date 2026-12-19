@@ -72,6 +72,9 @@ def build_scheduler() -> AsyncIOScheduler:
 
 async def main() -> None:
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s %(message)s")
+    # httpx INFO logu istek URL'sini yazar; Telegram uyarı URL'si bot token'ını içerir.
+    logging.getLogger("httpx").setLevel(logging.WARNING)
+    logging.getLogger("httpcore").setLevel(logging.WARNING)
     get_settings()  # eksik ayar varsa hemen düşsün
     sched = build_scheduler()
     sched.start()
