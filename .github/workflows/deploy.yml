@@ -90,8 +90,7 @@ jobs:
           USER: ${{ secrets.DEPLOY_USER }}
           TAG: ${{ needs.images.outputs.tag }}
         run: |
-          ssh -i ~/.ssh/id_deploy -o StrictHostKeyChecking=yes "$USER@$HOST" bash -s -- "$TAG" <<'REMOTE' |
-            tee /dev/stderr | grep "Sağlık kontrolü geçti" >/dev/null
+          ssh -i ~/.ssh/id_deploy -o StrictHostKeyChecking=yes "$USER@$HOST" bash -s -- "$TAG" <<'REMOTE' | tee /dev/stderr | grep "Sağlık kontrolü geçti" >/dev/null
           set -euo pipefail
           cd /opt/gunun-yalani
           export IMAGE_TAG="$1"
