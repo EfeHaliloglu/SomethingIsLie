@@ -38,6 +38,18 @@ Sunucu cron'u: 03.00 yedek → OCI Object Storage · ayda bir JWT anahtar dönü
 
 ## 2. Sunucuyu hazırlama
 
+> **Kısa yol:** 2. ve 4. adımların hepsini `deploy/bootstrap.sh` yapar (tekrar çalıştırılabilir;
+> var olan `.env`'ye dokunmaz, admin anahtarını sunucuda `ADMIN_KEY.txt`'ye yazar). Alan adı
+> yoksa `<ip-tireli>.sslip.io` (örn. `129-1-2-3.sslip.io`) hesap gerektirmeden çalışır:
+>
+> ```bash
+> ssh -i ~/.ssh/gy-oci ubuntu@<IP> \
+>   "sudo DOMAIN=<alan-adı> DEPLOY_PUBKEY='$(cat ~/.ssh/gy_deploy.pub)' bash -s" < deploy/bootstrap.sh
+> ```
+>
+> Ardından `ANTHROPIC_API_KEY`'i `.env`'ye elle ekleyip `docker compose up -d` deyin ve 5. adıma geçin.
+> Aşağıdaki adımlar betiğin yaptıklarının elle yapılışıdır.
+
 `ubuntu` kullanıcısıyla bağlanın:
 
 ```bash
