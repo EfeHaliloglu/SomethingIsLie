@@ -259,3 +259,78 @@ async def test_rejected_date_is_regenerated(session) -> None:  # type: ignore[no
         )
     )
     assert fresh is not None and fresh.number == 11
+
+
+def extract_two(prompt: str) -> dict:  # type: ignore[type-arg]
+    """Her maddeden iki gerçek: en şaşırtıcısı ilk kullanımda seçilir, ikincisi yedekte kalır."""
+    t = _title(prompt)
+    data = extract_ok(prompt)
+    data["facts"].append(
+        {
+            "claim": f"{t} is remarkable.",
+            "quote_pieces": [f"{t} is a remarkable subject"],
+            "surprise": 3,
+            "category": "doga",
+            "forbidden": False,
+        }
+    )
+    return data
+
+
+def _provider_with(extract) -> FakeProvider:  # type: ignore[no-untyped-def]
+    p = happy_provider()
+    p._queues["extract"].clear()
+    p.queue("extract", extract)
+    return p
+
+
+async def test_topic_pool_reuses_cooled_articles_without_repeating_facts(  # type: ignore[no-untyped-def]
+    session, monkeypatch
+) -> None:
+    from datetime import timedelta
+
+    from app.content import pipeline
+
+    titles = [f"Konu maddesi {i}" for i in range(6)]
+    monkeypatch.setattr(pipeline, "all_topics", lambda: [("doga", t) for t in titles])
+
+    first = await generate_set(
+        session,
+        _provider_with(extract_two),
+        FakeWiki(),
+        PUBLISH,
+        log=RunLog(),
+        rng=random.Random(1),
+    )
+    first_quotes = set(
+        (await session.scalars(select(Card.source_quote).where(Card.set_id == first.id))).all()
+    )
+    assert all("42 distinctive features" in q for q in first_quotes)
+
+    # Ertesi gün: yalnızca bir taze madde var, diğerleri henüz soğumadı -> üretilemez.
+    log = RunLog()
+    with pytest.raises(GenerationFailed):
+        await generate_set(
+            session,
+            _provider_with(extract_two),
+            FakeWiki(),
+            PUBLISH + timedelta(days=1),
+            log=log,
+            rng=random.Random(2),
+        )
+
+    # 120 gün sonra maddeler yeniden kullanılabilir, ama aynı gerçek (alıntı) tekrar seçilmez.
+    log = RunLog()
+    later = await generate_set(
+        session,
+        _provider_with(extract_two),
+        FakeWiki(),
+        PUBLISH + timedelta(days=121),
+        log=log,
+        rng=random.Random(3),
+    )
+    later_quotes = set(
+        (await session.scalars(select(Card.source_quote).where(Card.set_id == later.id))).all()
+    )
+    assert later_quotes.isdisjoint(first_quotes)
+    assert any("daha önce kullanıldı" in e["msg"] for e in log.entries)

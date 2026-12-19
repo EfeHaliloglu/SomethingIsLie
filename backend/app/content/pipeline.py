@@ -14,12 +14,12 @@ from dataclasses import dataclass, field
 from datetime import UTC, date, datetime, timedelta
 from typing import Any, Protocol
 
-from sqlalchemy import select
+from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.content import prompts
 from app.content.topics import all_topics, is_forbidden
-from app.content.verify import join_quote, quote_in_source
+from app.content.verify import join_quote, normalize, quote_in_source, split_quote
 from app.game.calendar import game_date, utcnow
 from app.llm.provider import LLMError, LLMProvider
 from app.models import DEFAULT_EDITION, Card, DailySet, GenerationRun, SetStatus, Source
@@ -32,6 +32,9 @@ TOO_EASY = 60  # kör çözücü yalana bu kadar ya da fazla güven verirse set 
 MAX_TOPIC_ATTEMPTS = 14
 MAX_LIE_ATTEMPTS = 3
 MAX_ARTICLE_CHARS = 120_000
+# Konu havuzu sınırlı (~200 madde, set başına 5): bir madde bu kadar gün sonra yeniden
+# kullanılabilir. Aynı gerçeğin tekrar etmemesi için kullanılmış alıntılar her zaman elenir.
+TOPIC_REUSE_AFTER = timedelta(days=120)
 
 
 class ArticleLike(Protocol):
@@ -89,20 +92,42 @@ async def _llm(
     return result.data
 
 
-async def _used_titles(session: AsyncSession, lang: str = DEFAULT_EDITION) -> set[str]:
-    """Bu baskıda daha önce kart kaynağı olmuş maddeler (reddedilen setler dahil)."""
-    rows = await session.scalars(
-        select(Source.title)
+async def _title_last_used(session: AsyncSession, lang: str) -> dict[str, date]:
+    """Bu baskıda kart kaynağı olmuş maddeler ve en son kullanıldıkları yayın tarihi."""
+    rows = await session.execute(
+        select(Source.title, func.max(DailySet.publish_date))
         .join(Card, Card.source_id == Source.id)
         .join(DailySet, DailySet.id == Card.set_id)
         .where(DailySet.lang == lang)
-        .distinct()
+        .group_by(Source.title)
     )
-    return set(rows.all())
+    return {str(title): d for title, d in rows.all()}
+
+
+async def _used_quote_pieces(session: AsyncSession, lang: str) -> set[str]:
+    """Bu baskıda kullanılmış alıntı parçaları (normalize). Aynı gerçek tekrar edilmez."""
+    quotes = await session.scalars(
+        select(Card.source_quote)
+        .join(DailySet, DailySet.id == Card.set_id)
+        .where(DailySet.lang == lang)
+    )
+    return {normalize(piece) for q in quotes.all() for piece in split_quote(q)}
+
+
+def _repeats_used_fact(pieces: list[str], used: set[str]) -> bool:
+    for piece in pieces:
+        needle = normalize(piece)
+        if any(needle in u or u in needle for u in used):
+            return True
+    return False
 
 
 async def extract_facts(
-    provider: LLMProvider, log: RunLog, article: ArticleLike, lang: str = DEFAULT_EDITION
+    provider: LLMProvider,
+    log: RunLog,
+    article: ArticleLike,
+    lang: str = DEFAULT_EDITION,
+    used_quotes: set[str] | None = None,
 ) -> list[Fact]:
     """LLM'in önerdiği gerçeklerden yalnızca alıntısı kaynakta birebir geçenleri döner."""
     data = await _llm(
@@ -129,6 +154,9 @@ async def extract_facts(
         if not pieces or not quote_in_source(pieces, article.text):
             log.add("extract", "alıntı kaynakta birebir yok, atlandı", title=article.title)
             continue
+        if used_quotes and _repeats_used_fact(pieces, used_quotes):
+            log.add("extract", "bu gerçek daha önce kullanıldı, atlandı", title=article.title)
+            continue
         facts.append(
             Fact(
                 claim=claim,
@@ -150,11 +178,25 @@ async def pick_facts(
     *,
     exclude: set[str],
     lang: str = DEFAULT_EDITION,
+    as_of: date | None = None,
 ) -> list[Fact]:
-    """Farklı maddelerden ve mümkün olduğunca farklı kategorilerden beş gerçek seçer."""
-    used = await _used_titles(session, lang) | exclude
-    pool = [(c, t) for c, t in all_topics() if t not in used]
-    rng.shuffle(pool)
+    """Farklı maddelerden ve mümkün olduğunca farklı kategorilerden beş gerçek seçer.
+
+    Önce bu baskıda hiç kullanılmamış maddeler denenir, sonra en az `TOPIC_REUSE_AFTER`
+    önce kullanılmış olanlar (ama daha önce kullanılmış bir alıntı yeniden seçilmez).
+    """
+    last_used = await _title_last_used(session, lang)
+    used_quotes = await _used_quote_pieces(session, lang)
+    cutoff = (as_of or game_date(utcnow())) - TOPIC_REUSE_AFTER
+    fresh = [(c, t) for c, t in all_topics() if t not in last_used and t not in exclude]
+    cooled = [
+        (c, t)
+        for c, t in all_topics()
+        if t in last_used and last_used[t] <= cutoff and t not in exclude
+    ]
+    rng.shuffle(fresh)
+    rng.shuffle(cooled)
+    pool = fresh + cooled
     # Önce her kategoriden en fazla bir madde; beşe ulaşılamazsa tekrar eden kategoriler.
     distinct: list[tuple[str, str]] = []
     rest: list[tuple[str, str]] = []
@@ -173,7 +215,7 @@ async def pick_facts(
             continue
         facts = [
             f
-            for f in await extract_facts(provider, log, article, lang)
+            for f in await extract_facts(provider, log, article, lang, used_quotes)
             if f.surprise >= MIN_SURPRISE
         ]
         if not facts:
@@ -388,7 +430,9 @@ async def generate_set(
     lang: str = DEFAULT_EDITION,
 ) -> DailySet:
     exclude: set[str] = set()
-    facts = await pick_facts(session, provider, wiki, log, rng, exclude=exclude, lang=lang)
+    facts = await pick_facts(
+        session, provider, wiki, log, rng, exclude=exclude, lang=lang, as_of=publish_date
+    )
     draft = await build_draft(provider, log, facts, rng, lang)
     dset = await save_draft(session, draft, publish_date, run_id, lang)
     log.add(
