@@ -51,7 +51,10 @@ if [ -n "$reject_at" ]; then
 fi
 
 step "SSH sertleştirme"
-cat > /etc/ssh/sshd_config.d/90-hardening.conf <<EOF
+# sshd ilk okunan değeri kullanır: bazı imajlardaki 50-cloud-init.conf'tan (PasswordAuthentication
+# yes) önce gelmesi için 01-.
+rm -f /etc/ssh/sshd_config.d/90-hardening.conf
+cat > /etc/ssh/sshd_config.d/01-hardening.conf <<EOF
 PasswordAuthentication no
 KbdInteractiveAuthentication no
 PermitRootLogin $ROOT_LOGIN
@@ -71,7 +74,8 @@ grep -qxF "$DEPLOY_PUBKEY" /home/deploy/.ssh/authorized_keys ||
 chown deploy:deploy /home/deploy/.ssh/authorized_keys && chmod 600 /home/deploy/.ssh/authorized_keys
 
 step "Uygulama dosyaları"
-as_deploy() { sudo -u deploy -H bash -c "cd $APP_DIR && $*"; }
+# </dev/null: betik `bash -s` ile stdin'den okunurken `docker compose run` betiğin kalanını yutmasın.
+as_deploy() { sudo -u deploy -H bash -c "cd $APP_DIR && $*" </dev/null; }
 for f in docker-compose.yml backup.sh restore-test.sh rotate-jwt.sh; do
   as_deploy "curl -fsSLo $f https://raw.githubusercontent.com/$REPO/main/deploy/$f"
 done
