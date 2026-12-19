@@ -15,6 +15,7 @@ from app.models.game import (
     Submission,
     UserStats,
 )
+from app.models.social import FriendTable, FriendTableMember
 
 __all__ = [
     "PLAYABLE_STATUSES",
@@ -23,6 +24,8 @@ __all__ = [
     "Card",
     "CardReport",
     "DailySet",
+    "FriendTable",
+    "FriendTableMember",
     "GenerationRun",
     "Guest",
     "MutationType",

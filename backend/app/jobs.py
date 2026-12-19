@@ -10,7 +10,16 @@ from app.alerts import send_alert
 from app.config import Settings
 from app.game.calendar import game_date, is_revealed
 from app.game.reveal import reveal_set
-from app.models import CardReport, GenerationRun, Guest, RefreshToken, SetStatus, Submission
+from app.models import (
+    CardReport,
+    FriendTable,
+    FriendTableMember,
+    GenerationRun,
+    Guest,
+    RefreshToken,
+    SetStatus,
+    Submission,
+)
 from app.models.game import DailySet
 
 log = logging.getLogger("gy.jobs")
@@ -96,11 +105,14 @@ async def purge_stale_data(session: AsyncSession, now: datetime) -> dict[str, in
     tokens = await session.execute(
         delete(RefreshToken).where(RefreshToken.expires_at < now - TOKEN_GRACE)
     )
+    has_member = exists().where(FriendTableMember.table_id == FriendTable.id)
+    tables = await session.execute(delete(FriendTable).where(~has_member))
     await session.commit()
     result = {
         "guests": int(getattr(guests, "rowcount", 0) or 0),
         "reports": int(getattr(reports, "rowcount", 0) or 0),
         "refresh_tokens": int(getattr(tokens, "rowcount", 0) or 0),
+        "empty_tables": int(getattr(tables, "rowcount", 0) or 0),
     }
     log.info("Saklama süresi temizliği: %s", result)
     return result

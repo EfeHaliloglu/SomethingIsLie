@@ -88,3 +88,24 @@ async def test_purge_applies_retention(session) -> None:  # type: ignore[no-unty
     left = set((await session.scalars(select(Guest.id))).all())
     assert left == {active.id, fresh.id}
     assert await session.scalar(select(func.count()).select_from(Submission)) == 1
+
+
+async def test_purge_removes_memberless_tables(session) -> None:  # type: ignore[no-untyped-def]
+    from sqlalchemy import select
+
+    from app.jobs import purge_stale_data
+    from app.models import FriendTable, FriendTableMember, User
+
+    user = User(username="ayse", password_hash="x")
+    session.add(user)
+    await session.flush()
+    kept = FriendTable(code="AAAAAAAA", name="dolu", owner_id=user.id)
+    empty = FriendTable(code="BBBBBBBB", name="boş", owner_id=None)
+    session.add_all([kept, empty])
+    await session.flush()
+    session.add(FriendTableMember(table_id=kept.id, user_id=user.id))
+    await session.commit()
+
+    result = await purge_stale_data(session, datetime(2026, 12, 20, tzinfo=UTC))
+    assert result["empty_tables"] == 1
+    assert (await session.scalars(select(FriendTable.code))).all() == ["AAAAAAAA"]
