@@ -12,6 +12,7 @@
 	import { formatTrDate, t, trPercentAccusative } from '#lib/i18n/index.ts';
 	import FooledGauge from '#lib/instruments/FooledGauge.svelte';
 	import InkWell from '#lib/instruments/InkWell.svelte';
+	import { playStamp } from '#lib/sound.svelte.ts';
 	import gsap from 'gsap';
 	import { onDestroy, onMount, tick } from 'svelte';
 	import type { PageProps } from './$types';
@@ -60,6 +61,7 @@
 	let envelopeEl = $state<HTMLDivElement | undefined>(undefined);
 	let timeline: gsap.core.Timeline | null = null;
 	let countdownTimer: ReturnType<typeof setInterval> | null = null;
+	let lieStampSoundPlayed = false;
 
 	const ISO_DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
 
@@ -224,8 +226,12 @@
 		if (timeline) {
 			const activeTl = timeline;
 			timeline = null;
-			activeTl.progress(1);
+			activeTl.progress(1, true);
 			activeTl.kill();
+		}
+		if (!lieStampSoundPlayed) {
+			lieStampSoundPlayed = true;
+			playStamp();
 		}
 		if (envelopeEl) {
 			gsap.set(envelopeEl, { clearProps: 'all' });
@@ -245,6 +251,7 @@
 
 	async function startRevealSequence(set: RevealedSet): Promise<void> {
 		killTimeline();
+		lieStampSoundPlayed = false;
 		const prefersReduced =
 			typeof window !== 'undefined' &&
 			window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -254,6 +261,8 @@
 			gaugeProgress = 1;
 			animationDone = true;
 			liveAnnouncement = buildLiveAnnouncement(set);
+			lieStampSoundPlayed = true;
+			playStamp();
 			return;
 		}
 
@@ -311,6 +320,16 @@
 					clearProps: 'transform,opacity'
 				},
 				'+=0.08'
+			);
+			tl.call(
+				() => {
+					if (!lieStampSoundPlayed) {
+						lieStampSoundPlayed = true;
+						playStamp();
+					}
+				},
+				[],
+				'>'
 			);
 			if (deskEl) {
 				tl.to(deskEl, { x: -3, y: 5, duration: 0.045, ease: 'none' }, '>')

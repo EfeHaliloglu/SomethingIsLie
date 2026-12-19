@@ -1,5 +1,7 @@
 <script lang="ts">
 	import { t } from '#lib/i18n/index.ts';
+	import { stopInk } from '#lib/sound.svelte.ts';
+	import { onDestroy } from 'svelte';
 
 	interface Props {
 		remaining: number;
@@ -9,6 +11,10 @@
 	}
 
 	let { remaining, sealed, sealing, onSeal }: Props = $props();
+
+	onDestroy(() => {
+		stopInk();
+	});
 
 	const canSeal = $derived(remaining === 0 && !sealed && !sealing);
 	const fillPercent = $derived(Math.max(0, Math.min(100, remaining)));

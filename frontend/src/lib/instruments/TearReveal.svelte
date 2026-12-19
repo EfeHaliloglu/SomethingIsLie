@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { formatMutationType, t } from '#lib/i18n/index.ts';
+	import { playTear } from '#lib/sound.svelte.ts';
 
 	interface Props {
 		lieText: string;
@@ -97,6 +98,17 @@
 	const bottomTilt = $derived(0.85 * clamped);
 	const truthOpacity = $derived(Math.max(0, Math.min(1, (clamped - 0.12) / 0.72)));
 	const mutationLabel = $derived(formatMutationType(mutationType));
+
+	// Fire tear sound once when tearing begins (or once on immediate reduced-motion reveal)
+	let tearSoundPlayed = false;
+	$effect(() => {
+		if (clamped === 0) {
+			tearSoundPlayed = false;
+		} else if (!tearSoundPlayed) {
+			tearSoundPlayed = true;
+			playTear();
+		}
+	});
 </script>
 
 <div class="tear-reveal" data-tear-progress={clamped.toFixed(2)}>

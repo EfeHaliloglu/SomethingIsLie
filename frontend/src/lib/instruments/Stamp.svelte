@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { t } from '#lib/i18n/index.ts';
+	import { playStamp } from '#lib/sound.svelte.ts';
 	import gsap from 'gsap';
 	import { onMount } from 'svelte';
 
@@ -37,8 +38,12 @@
 	const label = $derived(text ?? t('stamp.sealed', { date: dateLabel }));
 
 	onMount(() => {
+		if (!animate) return;
 		const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-		if (!animate || prefersReduced || !stampEl) return;
+		if (prefersReduced || !stampEl) {
+			playStamp();
+			return;
+		}
 
 		const tl = gsap.timeline();
 
@@ -61,6 +66,9 @@
 				clearProps: 'y'
 			}
 		);
+
+		// Play thud right on impact
+		tl.call(() => playStamp(), [], '>');
 
 		// Single crisp desk jolt (~6px / 180ms) on impact
 		if (shakeTarget) {

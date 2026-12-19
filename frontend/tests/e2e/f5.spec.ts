@@ -257,8 +257,13 @@ test.describe('F5 — Sicil, Arşiv, Giriş, Arka oda, KVKK, paylaşım', () => 
 		await shareBtn.click();
 		await expect(page.getByText('Kopyalandı')).toBeVisible();
 
+		const todayRes = await request.get('/api/v1/sets/today');
+		expect(todayRes.ok()).toBe(true);
+		const todayJson = (await todayRes.json()) as { date: string };
+		const todayDate = todayJson.date;
+
 		const clipboardText = await page.evaluate(() => navigator.clipboard.readText());
-		expect(clipboardText).toContain('/api/v1/share/2026-12-18/');
+		expect(clipboardText).toContain(`/api/v1/share/${todayDate}/`);
 		expect(clipboardText).toContain('Günün Yalanı #');
 		expect(clipboardText).toContain('mühürlendi');
 		for (const text of cardTexts) {
@@ -267,7 +272,9 @@ test.describe('F5 — Sicil, Arşiv, Giriş, Arka oda, KVKK, paylaşım', () => 
 		}
 
 		// Share linki GET 200 ve og:image içerir
-		const urlMatch = /\/api\/v1\/share\/2026-12-18\/[0-9a-f-]+/i.exec(clipboardText);
+		const urlMatch = new RegExp(`\\/api\\/v1\\/share\\/${todayDate}\\/[0-9a-f-]+`, 'i').exec(
+			clipboardText
+		);
 		expect(urlMatch).not.toBeNull();
 		const shareRes = await request.get(urlMatch![0]);
 		expect(shareRes.status()).toBe(200);

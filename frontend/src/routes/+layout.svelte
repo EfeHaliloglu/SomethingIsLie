@@ -6,6 +6,7 @@
 	import Footer from '#lib/components/Footer.svelte';
 	import { t } from '#lib/i18n/index.ts';
 	import { initPolygraphPref } from '#lib/polygraph.svelte.ts';
+	import { initSound } from '#lib/sound.svelte.ts';
 	import { initTheme } from '#lib/theme.svelte.ts';
 	import { onMount } from 'svelte';
 	import type { LayoutProps } from './$types';
@@ -14,10 +15,15 @@
 
 	onMount(() => {
 		initPolygraphPref();
+		const stopSound = initSound();
+		const stopTheme = initTheme();
 		if (!hasAccessToken()) {
 			void refresh();
 		}
-		return initTheme();
+		return () => {
+			stopSound();
+			stopTheme();
+		};
 	});
 </script>
 

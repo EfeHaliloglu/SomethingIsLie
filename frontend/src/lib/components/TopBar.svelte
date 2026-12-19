@@ -2,6 +2,7 @@
 	import { page } from '$app/state';
 	import { currentUser } from '#lib/api/auth.svelte.ts';
 	import { formatTrDate, t } from '#lib/i18n/index.ts';
+	import { soundState, toggleSound } from '#lib/sound.svelte.ts';
 	import { themeState, toggleTheme } from '#lib/theme.svelte.ts';
 
 	interface NavLink {
@@ -17,9 +18,7 @@
 
 	let { setNumber = null, setDate = null, navLink = null }: Props = $props();
 
-	// Visual-only audio toggle (default off)
-	let soundEnabled = $state(false);
-
+	const soundEnabled = $derived(soundState.enabled);
 	const isDark = $derived(themeState.mode === 'dark');
 	const user = $derived(currentUser.value);
 	const pathname = $derived(page.url.pathname);
@@ -69,7 +68,7 @@
 				aria-pressed={soundEnabled}
 				aria-label={soundEnabled ? t('topbar.soundOn') : t('topbar.soundOff')}
 				title={t('topbar.soundLabel')}
-				onclick={() => (soundEnabled = !soundEnabled)}
+				onclick={toggleSound}
 			>
 				{#if soundEnabled}
 					<svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true" focusable="false">

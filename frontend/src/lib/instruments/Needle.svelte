@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { t } from '#lib/i18n/index.ts';
+	import { playTick } from '#lib/sound.svelte.ts';
 	import { onMount } from 'svelte';
 
 	interface Props {
@@ -123,6 +124,7 @@
 		let needleVel = 0;
 		let agitation = 0;
 		let phase = 0;
+		let lastTickPos = 0;
 
 		// Pointer & scroll velocity tracking
 		let lastPointerX: number | null = null;
@@ -259,6 +261,16 @@
 			needleVel += accel * dt;
 			needlePos += needleVel * dt;
 			needlePos = Math.max(-0.96, Math.min(0.96, needlePos));
+
+			// Emit subtle polygraph click on meaningful agitated deflections
+			if (!isSealed) {
+				if (agitation > 0.12 && Math.abs(needlePos - lastTickPos) >= 0.22) {
+					lastTickPos = needlePos;
+					playTick();
+				} else if (agitation <= 0.05) {
+					lastTickPos = needlePos;
+				}
+			}
 
 			// Shift buffer left -> right so fresh ink streams rightward from stylus nib
 			const steps = lowPowerMode ? 2 : 1;
