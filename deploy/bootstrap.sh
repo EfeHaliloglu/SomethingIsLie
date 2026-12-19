@@ -1,15 +1,17 @@
 #!/usr/bin/env bash
-# Yeni bir Oracle Ubuntu 24.04 (aarch64) makinesini Günün Yalanı için hazırlar ve uygulamayı açar.
+# Yeni bir Ubuntu 24.04 makinesini (Oracle A1/aarch64 ya da x86_64 VDS) Günün Yalanı için hazırlar ve uygulamayı açar.
 # DEPLOY.md adım 2 ve 4'ün otomatik hâli; tekrar çalıştırılabilir (var olan .env ve anahtarlara
 # dokunmaz).
 #
-# Kendi bilgisayarınızdan:
+# Kendi bilgisayarınızdan (yalnız root kullanıcısı olan VDS'te `ubuntu@` yerine `root@`, sudo'suz):
 #   ssh -i ~/.ssh/gy-oci ubuntu@<IP> \
 #     "sudo DOMAIN=<alan-adı> DEPLOY_PUBKEY='$(cat ~/.ssh/gy_deploy.pub)' bash -s" < deploy/bootstrap.sh
 #
 # Değişkenler: DOMAIN (zorunlu; alan adı yoksa <ip-tireli>.sslip.io), DEPLOY_PUBKEY (zorunlu,
 # GitHub Actions'ın kullanacağı açık anahtar), GHCR_OWNER (varsayılan efehaliloglu),
-# EDITIONS (varsayılan ["tr"]), REPO (varsayılan EfeHaliloglu/SomethingIsLie).
+# EDITIONS (varsayılan ["tr"]), REPO (varsayılan EfeHaliloglu/SomethingIsLie),
+# ROOT_LOGIN (varsayılan: sudo ile çalıştırıldıysa "no", doğrudan root ise "prohibit-password" —
+# başka yönetici kullanıcısı olmayan VDS'te kendimizi dışarıda bırakmamak için).
 # Gizli değerler ekrana yazılmaz; admin anahtarı /opt/gunun-yalani/ADMIN_KEY.txt'ye (600) düşer.
 set -euo pipefail
 
@@ -18,11 +20,13 @@ set -euo pipefail
 GHCR_OWNER="${GHCR_OWNER:-efehaliloglu}"
 EDITIONS="${EDITIONS:-[\"tr\"]}"
 REPO="${REPO:-EfeHaliloglu/SomethingIsLie}"
+if [ -n "${SUDO_USER:-}" ] && [ "$SUDO_USER" != root ]; then ROOT_LOGIN="${ROOT_LOGIN:-no}"; fi
+ROOT_LOGIN="${ROOT_LOGIN:-prohibit-password}"
 APP_DIR=/opt/gunun-yalani
 export DEBIAN_FRONTEND=noninteractive
 
 [ "$(id -u)" -eq 0 ] || { echo "root olarak (sudo) çalıştırın" >&2; exit 1; }
-[ "$(uname -m)" = aarch64 ] || { echo "Uyarı: imajlar ARM64; bu makine $(uname -m)" >&2; exit 1; }
+case "$(uname -m)" in aarch64 | x86_64) ;; *) echo "Desteklenmeyen mimari: $(uname -m) (imajlar amd64 + arm64)" >&2; exit 1 ;; esac
 
 step() { printf '\n==> %s\n' "$*"; }
 
@@ -34,18 +38,23 @@ apt-get $APT -y -q install fail2ban unattended-upgrades ca-certificates curl ope
 dpkg-reconfigure -f noninteractive -plow unattended-upgrades
 
 step "Güvenlik duvarı (Oracle imajı 80/443'ü kapatır)"
-for rule in "tcp 80" "tcp 443" "udp 443"; do
-  set -- $rule
-  iptables -C INPUT -m state --state NEW -p "$1" --dport "$2" -j ACCEPT 2>/dev/null ||
-    iptables -I INPUT 6 -m state --state NEW -p "$1" --dport "$2" -j ACCEPT
-done
-netfilter-persistent save
+# Oracle imajında INPUT zincirinin sonunda REJECT var; kurallarımızı onun önüne koyarız.
+# Böyle bir kural yoksa (çoğu VDS) bu adım bir şey yapmaz.
+reject_at="$(iptables -S INPUT | grep -v '^-P' | grep -n -- '-j REJECT' | head -1 | cut -d: -f1 || true)"
+if [ -n "$reject_at" ]; then
+  for rule in "tcp 80" "tcp 443" "udp 443"; do
+    set -- $rule
+    iptables -C INPUT -m state --state NEW -p "$1" --dport "$2" -j ACCEPT 2>/dev/null ||
+      iptables -I INPUT "$reject_at" -m state --state NEW -p "$1" --dport "$2" -j ACCEPT
+  done
+  netfilter-persistent save
+fi
 
 step "SSH sertleştirme"
-cat > /etc/ssh/sshd_config.d/90-hardening.conf <<'EOF'
+cat > /etc/ssh/sshd_config.d/90-hardening.conf <<EOF
 PasswordAuthentication no
 KbdInteractiveAuthentication no
-PermitRootLogin no
+PermitRootLogin $ROOT_LOGIN
 PubkeyAuthentication yes
 EOF
 sshd -t && systemctl reload ssh
