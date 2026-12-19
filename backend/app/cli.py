@@ -140,7 +140,7 @@ def _cmd_seed(start: str | None, file: Path | None) -> int:
     return 0
 
 
-def _cmd_generate(days: int) -> int:
+def _cmd_generate(days: int, lang: str) -> int:
     import asyncio
 
     from app.content.pipeline import execute_run, start_run
@@ -149,7 +149,7 @@ def _cmd_generate(days: int) -> int:
 
     async def run() -> GenerationRun | None:
         async with get_sessionmaker()() as session:
-            gen = await start_run(session, trigger="cli")
+            gen = await start_run(session, trigger="cli", lang=lang)
         await execute_run(gen.id, days)
         async with get_sessionmaker()() as session:
             return await session.get(GenerationRun, gen.id)
@@ -190,6 +190,7 @@ def _build_parser() -> argparse.ArgumentParser:
         "generate", help="Önümüzdeki günler için taslak set üret (Claude API gerekir)"
     )
     p_gen.add_argument("--days", type=int, default=7, choices=range(1, 15), metavar="1-14")
+    p_gen.add_argument("--lang", default="tr", choices=["tr", "en"], help="İçerik baskısı")
     return parser
 
 
@@ -203,7 +204,7 @@ def main(argv: list[str] | None = None) -> int:
     if args.command == "seed":
         return _cmd_seed(args.start, args.file)
     if args.command == "generate":
-        return _cmd_generate(args.days)
+        return _cmd_generate(args.days, args.lang)
     return 1
 
 

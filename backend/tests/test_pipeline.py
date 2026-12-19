@@ -94,7 +94,7 @@ def extract_hallucinated(prompt: str) -> dict:  # type: ignore[type-arg]
 MUTATE = {
     "lie_claim": "It has 24 features.",
     "mutation_type": "number",
-    "why_plausible_tr": "Sayı makul görünüyor.",
+    "why_plausible": "Sayı makul görünüyor.",
 }
 FILLER = "Bu kart yeterince uzun bir bilgi cümlesidir ve oyunun üslup kuralına uyacak biçimde yazılmıştır; uzunluğu tam istenen aralıktadır."
 
@@ -102,12 +102,12 @@ FILLER = "Bu kart yeterince uzun bir bilgi cümlesidir ve oyunun üslup kuralın
 def write_set(prompt: str) -> dict:  # type: ignore[type-arg]
     lie = int(re.search(r"\[(\d)\] LIE", prompt).group(1))  # type: ignore[union-attr]
     cards = [
-        {"position": p, "text_tr": (f"(Y{p}) " if p == lie else f"(D{p}) ") + FILLER}
+        {"position": p, "text": (f"(Y{p}) " if p == lie else f"(D{p}) ") + FILLER}
         for p in range(1, 6)
     ]
     return {
         "cards": cards,
-        "true_text_tr": "Gerçekte bu konunun tam 42 ayırt edici özelliği vardır; kaynak bunu açıkça belirtir.",
+        "true_text": "Gerçekte bu konunun tam 42 ayırt edici özelliği vardır; kaynak bunu açıkça belirtir.",
     }
 
 

@@ -28,6 +28,7 @@ class AdminSetOut(BaseModel):
     model_config = ConfigDict(from_attributes=True)
 
     id: uuid.UUID
+    lang: str
     number: int
     publish_date: dt_date
     status: str
@@ -82,6 +83,7 @@ class ReportOut(BaseModel):
     reason: str
     created_at: datetime
     set_date: dt_date
+    set_lang: str
     set_number: int
     card_position: int
     card_text: str
@@ -98,6 +100,7 @@ class ReportPatch(BaseModel):
 
 class GenerateRequest(BaseModel):
     days: int = Field(default=7, ge=1, le=14)
+    lang: Literal["tr", "en"] = "tr"
 
 
 class GenerateOut(BaseModel):
@@ -112,6 +115,7 @@ class RunOut(BaseModel):
     finished_at: datetime | None
     status: str
     trigger: str
+    lang: str
     sets_created: int
     tokens_in: int
     tokens_out: int

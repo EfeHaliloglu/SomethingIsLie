@@ -13,6 +13,7 @@ from app import ratelimit
 from app.db import SessionDep
 from app.game.calendar import game_date, is_revealed, reveal_at
 from app.game.clock import NowDep
+from app.game.editions import EditionQuery
 from app.game.queries import get_visible_set
 from app.game.reveal import ensure_revealed
 from app.models import PLAYABLE_STATUSES, CardReport, DailySet, SetStats, Submission
@@ -54,6 +55,7 @@ async def _get_submission(
 
 def _unrevealed_response(dset: DailySet, sub: Submission | None) -> UnrevealedSetOut:
     return UnrevealedSetOut(
+        lang=dset.lang,
         number=dset.number,
         date=dset.publish_date,
         revealed=False,
@@ -65,9 +67,9 @@ def _unrevealed_response(dset: DailySet, sub: Submission | None) -> UnrevealedSe
 
 @router.get("/sets/today")
 async def get_today_set(
-    session: SessionDep, player: OptionalPlayerDep, now: NowDep
+    session: SessionDep, player: OptionalPlayerDep, now: NowDep, lang: EditionQuery = "tr"
 ) -> UnrevealedSetOut:
-    dset = await get_visible_set(session, game_date(now), now)
+    dset = await get_visible_set(session, game_date(now), now, lang)
     if dset is None:
         raise HTTPException(status.HTTP_404_NOT_FOUND, detail="Bugün için dosya yok")
     sub = await _get_submission(session, dset.id, player)
@@ -82,8 +84,9 @@ async def create_today_submission(
     session: SessionDep,
     player: PlayerDep,
     now: NowDep,
+    lang: EditionQuery = "tr",
 ) -> SubmissionOut:
-    dset = await get_visible_set(session, game_date(now), now)
+    dset = await get_visible_set(session, game_date(now), now, lang)
     if dset is None:
         raise HTTPException(status.HTTP_404_NOT_FOUND, detail="Bugün için dosya yok")
 
@@ -123,8 +126,10 @@ async def list_sets(
     now: NowDep,
     limit: Annotated[int, Query(ge=1, le=100)] = 30,
     offset: Annotated[int, Query(ge=0)] = 0,
+    lang: EditionQuery = "tr",
 ) -> ArchiveSetList:
     visible = (
+        DailySet.lang == lang,
         DailySet.status.in_(PLAYABLE_STATUSES),
         DailySet.publish_date <= game_date(now),
     )
@@ -165,9 +170,13 @@ async def list_sets(
 
 @router.get("/sets/{d}")
 async def get_set_by_date(
-    d: dt_date, session: SessionDep, player: OptionalPlayerDep, now: NowDep
+    d: dt_date,
+    session: SessionDep,
+    player: OptionalPlayerDep,
+    now: NowDep,
+    lang: EditionQuery = "tr",
 ) -> UnrevealedSetOut | RevealedSetOut:
-    dset = await get_visible_set(session, d, now)
+    dset = await get_visible_set(session, d, now, lang)
     if dset is None:
         raise HTTPException(status.HTTP_404_NOT_FOUND, detail="Dosya bulunamadı")
 
@@ -179,6 +188,7 @@ async def get_set_by_date(
     stats = await session.get(SetStats, dset.id)
     sub = await _get_submission(session, dset.id, player)
     return RevealedSetOut(
+        lang=dset.lang,
         number=dset.number,
         date=dset.publish_date,
         revealed=True,
@@ -200,8 +210,9 @@ async def report_card(
     session: SessionDep,
     player: PlayerDep,
     now: NowDep,
+    lang: EditionQuery = "tr",
 ) -> CardReportOut:
-    dset = await get_visible_set(session, d, now)
+    dset = await get_visible_set(session, d, now, lang)
     if dset is None:
         raise HTTPException(status.HTTP_404_NOT_FOUND, detail="Dosya bulunamadı")
 

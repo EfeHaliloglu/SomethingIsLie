@@ -24,6 +24,8 @@ class GenerationRun(IdMixin, Base):
     finished_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     status: Mapped[str] = mapped_column(String(16), nullable=False, default="running")
     trigger: Mapped[str] = mapped_column(String(16), nullable=False, default="manual")
+    # Hangi baskı için üretildi (kart dili).
+    lang: Mapped[str] = mapped_column(String(8), nullable=False, default="tr", server_default="tr")
     sets_created: Mapped[int] = mapped_column(Integer, nullable=False, default=0)
     log: Mapped[list[dict[str, Any]]] = mapped_column(JSONB, nullable=False, default=list)
     tokens_in: Mapped[int] = mapped_column(Integer, nullable=False, default=0)

@@ -11,6 +11,7 @@ from app.config import Settings
 from app.game.calendar import game_date, is_revealed
 from app.game.reveal import reveal_set
 from app.models import (
+    DEFAULT_EDITION,
     CardReport,
     FriendTable,
     FriendTableMember,
@@ -53,12 +54,15 @@ async def publish_and_reveal(session: AsyncSession, now: datetime) -> dict[str, 
     return {"revealed": revealed, "published": published}
 
 
-async def approved_reserve(session: AsyncSession, now: datetime) -> int:
+async def approved_reserve(
+    session: AsyncSession, now: datetime, lang: str = DEFAULT_EDITION
+) -> int:
     return int(
         await session.scalar(
             select(func.count())
             .select_from(DailySet)
             .where(
+                DailySet.lang == lang,
                 DailySet.publish_date > game_date(now),
                 DailySet.status == SetStatus.APPROVED.value,
             )
@@ -68,14 +72,18 @@ async def approved_reserve(session: AsyncSession, now: datetime) -> int:
 
 
 async def check_reserve(session: AsyncSession, settings: Settings, now: datetime) -> int:
-    n = await approved_reserve(session, now)
-    if n < MIN_APPROVED_RESERVE:
-        await send_alert(
-            settings,
-            f"Günün Yalanı: yedekte yalnızca {n} onaylı set var (en az {MIN_APPROVED_RESERVE}). "
-            "Admin panelinden taslakları onaylayın.",
-        )
-    return n
+    """Etkin her baskı için yedeği denetler; en düşük yedeği döner."""
+    lowest: int | None = None
+    for lang in settings.editions:
+        n = await approved_reserve(session, now, lang)
+        if n < MIN_APPROVED_RESERVE:
+            await send_alert(
+                settings,
+                f"Günün Yalanı [{lang}]: yedekte yalnızca {n} onaylı set var "
+                f"(en az {MIN_APPROVED_RESERVE}). Admin panelinden taslakları onaylayın.",
+            )
+        lowest = n if lowest is None else min(lowest, n)
+    return lowest or 0
 
 
 async def report_failed_run(settings: Settings, run: GenerationRun) -> None:

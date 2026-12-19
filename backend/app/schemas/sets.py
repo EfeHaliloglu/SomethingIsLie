@@ -35,7 +35,7 @@ class SourceOut(BaseModel):
 
 
 class RevealedCardOut(BaseModel):
-    """Açılmış set kartı. `why_plausible` yalnızca yöneticiye özeldir, burada yer almaz."""
+    """Açılmış set kartı. `why_plausible` yalnızca yalan kartında doludur."""
 
     model_config = ConfigDict(from_attributes=True)
 
@@ -110,6 +110,7 @@ class SetStatsOut(BaseModel):
 
 
 class UnrevealedSetOut(BaseModel):
+    lang: str
     number: int
     date: dt_date
     revealed: Literal[False] = False
@@ -123,6 +124,7 @@ class UnrevealedSetOut(BaseModel):
 
 
 class RevealedSetOut(BaseModel):
+    lang: str
     number: int
     date: dt_date
     revealed: Literal[True] = True
@@ -156,6 +158,7 @@ class CardReportOut(BaseModel):
 
 
 class HistoryItem(BaseModel):
+    lang: str
     date: dt_date
     number: int
     score: float

@@ -210,14 +210,25 @@ async def get_table(
             await ensure_revealed(session, dset, now)
     revealed_ids = [s.id for s in week_sets if s.revealed_at is not None]
 
-    totals = (
+    # Aynı günü iki baskıda (tr/en) oynayan çift puan almasın: gün başına en iyi puan sayılır.
+    best_per_day = (
         select(
             Submission.user_id.label("user_id"),
-            func.sum(Submission.score).label("total"),
-            func.count(Submission.id).label("games"),
+            DailySet.publish_date.label("day"),
+            func.max(Submission.score).label("best"),
         )
+        .join(DailySet, DailySet.id == Submission.set_id)
         .where(Submission.set_id.in_(revealed_ids), Submission.score.is_not(None))
-        .group_by(Submission.user_id)
+        .group_by(Submission.user_id, DailySet.publish_date)
+        .subquery()
+    )
+    totals = (
+        select(
+            best_per_day.c.user_id,
+            func.sum(best_per_day.c.best).label("total"),
+            func.count().label("games"),
+        )
+        .group_by(best_per_day.c.user_id)
         .subquery()
     )
     rows = (
