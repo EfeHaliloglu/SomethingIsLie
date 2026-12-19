@@ -18,7 +18,7 @@ Sunucu cron'u: 03.00 yedek → OCI Object Storage · ayda bir JWT anahtar dönü
 | `deploy/backup.sh` | Gece `pg_dump` + Object Storage'a yükleme |
 | `deploy/restore-test.sh` | Aylık geri yükleme testi |
 | `deploy/rotate-jwt.sh` | 30 günde bir JWT imzalama anahtarı dönüşü |
-| `.github/workflows/deploy.yml` | ARM64 imajları → GHCR → SSH ile güncelleme |
+| `.github/workflows/deploy.yml` | amd64 + ARM64 imajları → GHCR → SSH ile güncelleme |
 
 ---
 
@@ -46,6 +46,10 @@ Sunucu cron'u: 03.00 yedek → OCI Object Storage · ayda bir JWT anahtar dönü
 > ssh -i ~/.ssh/gy-oci ubuntu@<IP> \
 >   "sudo DOMAIN=<alan-adı> DEPLOY_PUBKEY='$(cat ~/.ssh/gy_deploy.pub)' bash -s" < deploy/bootstrap.sh
 > ```
+>
+> Oracle dışında, yalnızca `root` kullanıcısı olan bir x86_64 VDS'te de çalışır: `ubuntu@` yerine
+> `root@` yazıp `sudo`'yu kaldırın. Bu durumda root girişi kapatılmaz, yalnızca şifreyle giriş
+> kapanır (`PermitRootLogin prohibit-password`).
 >
 > Ardından `ANTHROPIC_API_KEY`'i `.env`'ye elle ekleyip `docker compose up -d` deyin ve 5. adıma geçin.
 > Aşağıdaki adımlar betiğin yaptıklarının elle yapılışıdır.
@@ -171,7 +175,7 @@ Depo → **Settings → Secrets and variables → Actions**:
 | Variable | `DEPLOY_ENABLED` | `true` (sunucu hazır olunca) |
 
 İsterseniz **Environments → production** için onay zorunluluğu ekleyin.
-Her `main` push'unda CI geçince: ARM64 `gunun-yalani-api` ve `gunun-yalani-web` imajları
+Her `main` push'unda CI geçince: amd64 + ARM64 `gunun-yalani-api` ve `gunun-yalani-web` imajları
 GHCR'ye gider; sunucuda `pull → alembic upgrade head → up -d` çalışır ve sağlık kontrolü yapılır.
 
 ## 6. Yedekleme
