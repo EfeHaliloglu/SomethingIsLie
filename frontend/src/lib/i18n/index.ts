@@ -153,3 +153,87 @@ export function formatMutationType(mutation: string | null | undefined): string 
 	const translated = t(key);
 	return translated === key ? mutation : translated;
 }
+
+const TR_MONTHS = [
+	'Ocak',
+	'Şubat',
+	'Mart',
+	'Nisan',
+	'Mayıs',
+	'Haziran',
+	'Temmuz',
+	'Ağustos',
+	'Eylül',
+	'Ekim',
+	'Kasım',
+	'Aralık'
+];
+
+export function formatTrWeekRange(weekStart: string, weekEnd: string): string {
+	const s = /^(\d{4})-(\d{2})-(\d{2})$/.exec(weekStart);
+	const e = /^(\d{4})-(\d{2})-(\d{2})$/.exec(weekEnd);
+	if (!s || !e) return `${weekStart} – ${weekEnd}`;
+
+	const y1 = Number(s[1]);
+	const m1 = Number(s[2]);
+	const d1 = Number(s[3]);
+	const y2 = Number(e[1]);
+	const m2 = Number(e[2]);
+	const d2 = Number(e[3]);
+
+	const month1 = TR_MONTHS[m1 - 1] ?? s[2];
+	const month2 = TR_MONTHS[m2 - 1] ?? e[2];
+
+	if (y1 === y2 && m1 === m2) {
+		return `${d1}–${d2} ${month1} ${y1}`;
+	}
+	if (y1 === y2) {
+		return `${d1} ${month1} – ${d2} ${month2} ${y1}`;
+	}
+	return `${d1} ${month1} ${y1} – ${d2} ${month2} ${y2}`;
+}
+
+export function getTodayIsoDate(): string {
+	try {
+		const parts = new Intl.DateTimeFormat('en-CA', {
+			timeZone: 'Europe/Istanbul',
+			year: 'numeric',
+			month: '2-digit',
+			day: '2-digit'
+		}).formatToParts(new Date());
+		const y = parts.find((p) => p.type === 'year')?.value;
+		const m = parts.find((p) => p.type === 'month')?.value;
+		const d = parts.find((p) => p.type === 'day')?.value;
+		if (y && m && d) return `${y}-${m}-${d}`;
+	} catch {
+		// Fall back to local date
+	}
+	const now = new Date();
+	const y = now.getFullYear();
+	const m = String(now.getMonth() + 1).padStart(2, '0');
+	const d = String(now.getDate()).padStart(2, '0');
+	return `${y}-${m}-${d}`;
+}
+
+export function getMondayIsoDate(isoDate: string): string | null {
+	const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(isoDate);
+	if (!match) return null;
+	const dt = new Date(Date.UTC(Number(match[1]), Number(match[2]) - 1, Number(match[3])));
+	const offset = (dt.getUTCDay() + 6) % 7;
+	dt.setUTCDate(dt.getUTCDate() - offset);
+	const y = dt.getUTCFullYear();
+	const m = String(dt.getUTCMonth() + 1).padStart(2, '0');
+	const d = String(dt.getUTCDate()).padStart(2, '0');
+	return `${y}-${m}-${d}`;
+}
+
+export function addDaysIsoDate(isoDate: string, days: number): string | null {
+	const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(isoDate);
+	if (!match) return null;
+	const dt = new Date(Date.UTC(Number(match[1]), Number(match[2]) - 1, Number(match[3])));
+	dt.setUTCDate(dt.getUTCDate() + days);
+	const y = dt.getUTCFullYear();
+	const m = String(dt.getUTCMonth() + 1).padStart(2, '0');
+	const d = String(dt.getUTCDate()).padStart(2, '0');
+	return `${y}-${m}-${d}`;
+}

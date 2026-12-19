@@ -208,6 +208,10 @@
 								<p class="member-since">
 									{t('sicil.memberSince', { date: formatTrDate(user.created_at) })}
 								</p>
+								<a class="tables-link" href="/masa">
+									<span>{t('sicil.tablesLink')}</span>
+									<span aria-hidden="true">→</span>
+								</a>
 							</div>
 
 							<div class="grade-block" aria-label={t('sicil.gradeHeading')}>
@@ -564,6 +568,31 @@
 		font-family: var(--font-mono);
 		font-size: 0.74rem;
 		color: var(--ink-muted);
+	}
+
+	.tables-link {
+		display: inline-flex;
+		align-items: center;
+		gap: 6px;
+		margin-top: var(--space-3);
+		padding: 5px 11px;
+		border: 1px solid var(--blue);
+		border-radius: var(--radius);
+		background: color-mix(in srgb, var(--blue) 8%, var(--paper));
+		font-family: var(--font-mono);
+		font-size: 0.74rem;
+		font-weight: 600;
+		letter-spacing: 0.04em;
+		color: var(--blue);
+		text-decoration: none;
+		transition:
+			background-color 140ms ease,
+			color 140ms ease;
+	}
+
+	.tables-link:hover {
+		background: var(--blue);
+		color: var(--on-blue);
 	}
 
 	.grade-block {

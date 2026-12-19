@@ -217,3 +217,30 @@ export interface AdminOverview {
 export interface GenerateOut {
 	run_id: string;
 }
+
+export interface TableOut {
+	code: string;
+	name: string;
+	member_count: number;
+	is_owner: boolean;
+}
+
+export interface TableMember {
+	username: string;
+	total_score: number;
+	games: number;
+	rank: number;
+	is_me: boolean;
+	is_owner: boolean;
+}
+
+export interface TableDetail {
+	code: string;
+	name: string;
+	member_count: number;
+	is_owner: boolean;
+	week_start: string;
+	week_end: string;
+	revealed_sets: number;
+	members: TableMember[];
+}

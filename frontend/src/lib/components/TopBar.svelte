@@ -46,6 +46,14 @@
 			<span class="nav-dot" aria-hidden="true">·</span>
 			{#if user}
 				<a
+					class="nav-item"
+					class:active={pathname === '/masa' || pathname.startsWith('/masa/')}
+					href="/masa"
+				>
+					{t('nav.tables')}
+				</a>
+				<span class="nav-dot" aria-hidden="true">·</span>
+				<a
 					class="nav-item nav-user"
 					class:active={pathname === '/sicil'}
 					href="/sicil"
@@ -333,15 +341,19 @@
 			grid-column: 1 / -1;
 			grid-row: 2;
 			justify-self: start;
-			gap: var(--space-2);
+			gap: 5px;
+			max-width: 100%;
 		}
 
 		.nav-item {
-			font-size: 0.74rem;
+			font-size: 0.72rem;
+			padding: 3px 2px;
 		}
 
 		.nav-user {
-			max-width: 12ch;
+			max-width: 11ch;
+			flex-shrink: 1;
+			min-width: 0;
 		}
 
 		.controls {
