@@ -122,6 +122,7 @@ Ana belge: [`docs/ROADMAP.md`](docs/ROADMAP.md). Bu dosya onun uygulama planı: 
 ## Kaldığımız yer (2026-12-19 akşamı)
 
 - F0–F7 `main`'de. F7: Masa, Telegram botu (isteğe bağlı compose profili), ses, İngilizce baskı ("Lie of the Day").
-- Proje sahibinde: Oracle makine, alan adı, sunucu `.env` (İngilizce üretim için `EDITIONS=["tr","en"]`, bot için `TELEGRAM_PUBLIC_BOT_TOKEN` + `read:public` anahtar), GHCR erişimi, GitHub secrets + `DEPLOY_ENABLED=true`, KVKK yer tutucuları, kapalı beta.
-- Sunucu: Oracle A1 kapasitesi bulunamadı; bunun yerine kiralık x86_64 VDS (4 çekirdek, 4 GB RAM, Ubuntu 24.04). İmajlar artık amd64 + arm64 derleniyor; `bootstrap.sh` x86 ve yalnız-root VDS'te de çalışıyor. Alan adı (`efehaliloglu.com.tr`) DNS'te henüz yok, şimdilik `sslip.io` kullanılıyor.
+- İsteğe bağlı `.env`: İngilizce üretim için `EDITIONS=["tr","en"]`, bot için `TELEGRAM_PUBLIC_BOT_TOKEN` + `read:public` anahtar.
+- Sunucu **ayakta** (2026-12-19): kiralık x86_64 VDS (4 çekirdek, 4 GB RAM, Ubuntu 24.04), https://87-232-127-195.sslip.io. Oracle A1 kapasitesi 637 denemede çıkmadı, deneme servisi kaldırıldı. İmajlar amd64 + arm64; `bootstrap.sh` x86 ve yalnız-root VDS'te çalışıyor; `main` push'u CI → imaj → sunucu güncellemesi zincirini çalıştırıyor (`DEPLOY_ENABLED=true`). Alan adı `efehaliloglu.com.tr` DNS'te henüz yok.
+- Proje sahibinde kalan: sunucu `.env`'ye `ANTHROPIC_API_KEY`, `ADMIN_KEY.txt`'yi alıp sunucudan silmek, alan adı A kaydı, KVKK'da barındırma sağlayıcısı/bölge ve iletişim e-postası, kapalı beta.
 - Sırada: beta geri bildirimi; konu havuzunu 500+ maddeye büyütmek.
