@@ -27,9 +27,10 @@ export DEBIAN_FRONTEND=noninteractive
 step() { printf '\n==> %s\n' "$*"; }
 
 step "Paketler"
-apt-get update -q
-apt-get -y -q -o Dpkg::Options::=--force-confold full-upgrade
-apt-get -y -q install fail2ban unattended-upgrades ca-certificates curl openssl iptables-persistent
+APT="-o DPkg::Lock::Timeout=900"
+apt-get $APT update -q
+apt-get $APT -y -q -o Dpkg::Options::=--force-confold full-upgrade
+apt-get $APT -y -q install fail2ban unattended-upgrades ca-certificates curl openssl iptables-persistent
 dpkg-reconfigure -f noninteractive -plow unattended-upgrades
 
 step "Güvenlik duvarı (Oracle imajı 80/443'ü kapatır)"
