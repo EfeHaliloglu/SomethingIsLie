@@ -41,7 +41,7 @@ görüntüsü kaydedilmez.
 
 Yalnızca hizmet için zorunlu, **HttpOnly** ve **Secure** çerezler kullanılır: oturum yenileme
 çerezi (`gy_refresh`, en fazla 7 gün) ve misafir çerezi (`gy_guest`). Tarayıcının yerel
-deposunda yalnızca tema (açık/karanlık), ses ve okuma süresi tercihleri tutulur. Reklam, analitik ya da üçüncü taraf
+deposunda yalnızca tema (açık/karanlık), ses, dil ve okuma süresi tercihleri tutulur. Reklam, analitik ya da üçüncü taraf
 çerezi yoktur.
 
 ## 5. Aktarım
