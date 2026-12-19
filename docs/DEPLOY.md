@@ -68,7 +68,7 @@ sudo iptables -I INPUT 6 -m state --state NEW -p udp --dport 443 -j ACCEPT
 sudo netfilter-persistent save
 ```
 
-**SSH sertleştirme** — `/etc/ssh/sshd_config.d/90-hardening.conf`:
+**SSH sertleştirme** — `/etc/ssh/sshd_config.d/01-hardening.conf` (`50-cloud-init.conf`dan önce okunsun diye `01-`):
 
 ```
 PasswordAuthentication no
